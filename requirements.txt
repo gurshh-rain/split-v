@@ -1,0 +1,6 @@
+torch>=2.5
+torchvision
+timm>=1.0
+numpy
+pillow
+matplotlib
