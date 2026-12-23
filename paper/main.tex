@@ -1,0 +1,1204 @@
+% SPLIT-V paper draft. Self-contained: compiles with pdfLaTeX on Overleaf without any extra .sty file.
+% The preamble reproduces the NeurIPS layout (5.5 x 9 in text block, Times, title rules, author-year citations).
+% To submit, swap the layout block for the official style file, e.g. \usepackage[preprint]{neurips_2026}.
+% Figures are in figures/ (upload the whole paper/ folder). Red [TODO] marks are open items.
+% Every reference in the bibliography at the end must be checked against the published version before submission.
+
+\documentclass[10pt]{article}
+
+% ---------------------------------------------------------------- layout (NeurIPS look)
+\usepackage[letterpaper, textwidth=5.5in, textheight=9in, top=1in, headheight=12pt, headsep=25pt,
+            footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}             % before newtxmath, which also provides the AMS symbols
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.0ex \@plus -0.5ex \@minus -0.2ex}%
+                                      {1.5ex \@plus 0.3ex \@minus 0.2ex}{\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.8ex \@plus -0.5ex \@minus -0.2ex}%
+                                         {0.8ex \@plus 0.2ex}{\normalsize\bfseries\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.5ex \@plus 0.5ex \@minus 0.2ex}%
+                                        {-1em}{\normalsize\bfseries}}
+\newcommand{\@toptitlebar}{\hrule height 4\p@ \vskip 0.25in \vskip -\parskip}
+\newcommand{\@bottomtitlebar}{\vskip 0.29in \vskip -\parskip \hrule height 1\p@ \vskip 0.09in}
+\renewcommand{\@maketitle}{%
+  \vbox{%
+    \hsize\textwidth \linewidth\hsize
+    \vskip 0.1in
+    \@toptitlebar
+    \centering
+    {\LARGE\bfseries \@title\par}
+    \@bottomtitlebar
+    \begin{tabular}[t]{c}\bfseries\rule{\z@}{24\p@}\@author\end{tabular}%
+    \vskip 0.3in \@minus 0.1in
+  }%
+}
+\renewenvironment{abstract}{%
+  \vskip 0.075in
+  \centerline{\large\bfseries Abstract}
+  \vspace{0.5ex}
+  \begin{quote}
+}{%
+  \par\end{quote}\vskip 1ex
+}
+\makeatother
+
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\small Preprint. Under review.}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+
+% ---------------------------------------------------------------- packages
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage[square, comma, sort]{natbib}
+\usepackage[hidelinks]{hyperref}  % citations and references stay clickable, without coloured boxes
+\usepackage[capitalise, noabbrev]{cleveref}
+
+% The experiments section has many figures and tables: let more of them share a page with text.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\captionsetup{labelsep=colon, skip=6pt}
+\captionsetup[sub]{font=small}
+\setlist[itemize]{leftmargin=1.6em, itemsep=1pt, topsep=2pt}
+
+\definecolor{oursbg}{HTML}{E8EBF7}
+\definecolor{basegray}{HTML}{8A8A8A}
+\definecolor{splitvblue}{HTML}{257DE0}
+\definecolor{rltorange}{HTML}{F47230}
+
+\newcommand{\method}{SPLIT-V}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\ours}{\rowcolor{oursbg}}
+\newcommand{\base}[1]{\textcolor{basegray}{#1}}
+\newcommand{\better}[1]{\textbf{#1}}
+\newcommand{\nfull}{N_{\text{full}}}
+\newcommand{\reuse}{\textsc{reuse}}
+\newcommand{\Reuse}{\textsc{Reuse}}  % at the start of a sentence
+\newcommand{\coarse}{\textsc{coarse}}
+\newcommand{\splitact}{\textsc{split}}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\nmark}{\textcolor{basegray}{--}}
+
+\title{SPLIT-V: Learning Spatio-Temporal Split-or-Reuse\\ Policies for Efficient Video Transformers}
+
+\author{%
+  Gurshaan Gill
+}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{firstpage}
+
+\begin{abstract}
+Video codecs spend bits unevenly: for every block they decide whether to skip it and copy the previous frame, code it
+as one large block, or split it into small ones, trading distortion against rate with a Lagrange multiplier. Video
+transformers spend tokens evenly, one per $2\times16\times16$ tubelet whether or not anything changed. \method{} gives
+a video ViT a learned version of the codec's decision. A 0.42M-parameter recurrent policy walks the two-frame slots of
+a clip and, for every $32\times32$ region, \textbf{reuses} the region's earlier tokens at no cost, encodes it as one
+\textbf{coarse} token, or \textbf{splits} it into four fine tokens. We train it with PPO under a Lagrangian token
+budget. The backbone is almost always right on its training clips, so the label likelihood carries little signal; the
+reward is instead the KL divergence to the backbone's own all-token prediction. At test time one cost knob, calibrated
+on training clips, sets the budget. On UCF101 with a VideoMAE ViT-S backbone, \method{} beats Run-Length Tokenization
+(RLT) at matched token budgets by $+0.46$ points averaged over the accuracy--token curve (95\% CI $[+0.24, +0.71]$,
+three seeds) and by up to $+1.66$ points at 24\% of the tokens, and it beats a per-frame learned splitting policy by
+$+0.33$ $[+0.08, +0.58]$. Controlled variants credit reinforcement learning for the gain: imitating a heuristic alone
+does not beat RLT, while PPO from a random initialization does.
+Without the reuse action the policy loses $0.43$ points and its lead over both baselines; the recurrent memory adds no measurable
+accuracy on UCF101's 16-frame clips. One policy trained at a single budget serves the whole curve through the cost
+knob, as well as policies trained for each budget or conditioned on it. When the camera moves, RLT's pixel test
+spends 2.3 times as many tokens; \method{} matches its accuracy there with 16\% fewer and gains most on still-camera
+clips.
+\end{abstract}
+
+% ======================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Video codecs spend their bits unevenly. H.264 and HEVC \citep{wiegand2003h264, sullivan2012hevc} decide, for every
+block of every frame, whether to skip it and copy the matching block of a reference frame, to code it as one large
+block, or to partition it into smaller blocks. The encoder picks the mode that minimizes distortion plus a Lagrange
+multiplier times the bits the mode costs \citep{sullivan1998rdo}. Static background ends up nearly free, flat regions
+get large blocks, and the bits go to moving and detailed content.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig6_qualitative.pdf}
+  \caption{\textbf{\method{} vs RLT on two UCF101 test clips at a matched budget.} Each column is one of the 8 time
+  slots (2 frames each). Faded regions carry no new token (the earlier token is reused); yellow squares are single
+  coarse $32\times32$ tokens; white grids are four fine $16\times16$ tokens. Top: a nearly static clip (PlayingPiano).
+  Both methods reuse almost everything after slot 1, but \method{} encodes slot 1 mostly with coarse tokens and later
+  re-encodes only the regions around the keyboard: 141 tokens against RLT's 197. Bottom: a clip with large camera
+  and subject motion (PoleVault). \method{} codes the plain sky coarsely and reuses or coarsens much of the last slots,
+  which RLT keeps at full resolution: 863 tokens against 1,196.}
+  \label{fig:teaser}
+\end{figure}
+
+Video transformers spend their tokens evenly. ViViT, TimeSformer and VideoMAE \citep{arnab2021vivit,
+bertasius2021timesformer, tong2022videomae} cut a clip into fixed-size tubelets and embed each one as a token. A
+16-frame clip at $224\times224$ with $2\times16\times16$ tubelets gives 1,568 tokens, the same number for a clip of a
+wall as for a clip of a gymnast, and the cost of attention grows with the square of that number. The tokenizer has
+none of the codec's three modes.
+
+Work on efficient video models has recovered parts of them. Compressed-domain recognition reads the codec's motion
+vectors and residuals directly \citep{wu2018coviar}. Skip-convolutions \citep{habibian2021skipconv} and Eventful
+Transformers \citep{dutson2023eventful} recompute features only where something changed, which saves compute inside
+the network but still embeds every tubelet. RLT \citep{choudhury2024rlt} brings the skip mode to the tokenizer: a
+tubelet that differs from the previous one by less than a pixel threshold is dropped, and the earlier token's run
+length is extended. Block-size choices exist only for images, where APT \citep{choudhury2026apt} sets patch sizes by
+local entropy and SPLIT \citep{gupta2026split} learns which patches to refine with reinforcement learning. No video
+tokenizer chooses between all three modes, and the one that skips does so with a fixed threshold
+(\cref{tab:positioning}).
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{Per-region modes in codecs and tokenizers.} A block-based codec chooses, for every block, between
+  skipping it, coding it as one large block, and partitioning it into fine blocks. Existing tokenizers offer a subset
+  of these modes and choose with a fixed rule or, on images, a learned one.}
+  \label{tab:positioning}
+  \begin{tabular}{lcccl}
+    \toprule
+                                                         & Skip    & Coarse  & Fine    & Mode chosen by \\
+    \midrule
+    H.264 / HEVC codecs                                  & \cmark  & \cmark  & \cmark  & rate--distortion search \\
+    Uniform tubelets (VideoMAE)                          & \nmark  & \nmark  & \cmark  & fixed grid \\
+    RLT (video)                                          & \cmark  & \nmark  & \cmark  & pixel-difference threshold \\
+    APT (images)                                         & \nmark  & \cmark  & \cmark  & local entropy \\
+    SPLIT (images)                                       & \nmark  & \cmark  & \cmark  & learned policy (PPO) \\
+    \ours \textbf{\method{} (video)}                     & \cmark  & \cmark  & \cmark  & \textbf{learned, with memory (PPO)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We propose \method{}, a tokenizer that learns the codec's decision for a video ViT. A small recurrent policy walks the
+8 two-frame slots of a clip and, for every $32\times32$ region, picks one of three actions: \reuse{} the tokens the
+region already holds (0 new tokens, the counterpart of a skipped block), encode it as one \coarse{} token (1 token),
+or \splitact{} it into four fine tokens (4 tokens). Its inputs are features from a one-block coarse pass, how those
+features changed, and its own earlier actions for the region, which play the part of a codec's reference state. The
+decisions are discrete and sequential, and their effect is known only once the backbone has seen the whole clip, so
+we train the policy with PPO \citep{schulman2017ppo} against a Lagrangian token budget, the analogue of the codec's
+rate term (\cref{fig:teaser,fig:method}).
+
+Two choices make the policy train and deploy well. The first is the reward. Our backbone is about 99.5\% correct on
+its own training clips, so the label's cross-entropy hardly moves between tokenizations and gives PPO little to learn
+from. We reward agreement with the backbone's all-token prediction instead (a temperature-2 KL divergence), which
+still registers what a tokenization loses when the label is right. The second is deployment. The budget constraint
+holds for \emph{sampled} actions, and the deterministic policy can land far from it, so at test time we subtract a
+cost knob $\mu$ times each action's token count from its log-probability and calibrate $\mu$ on training clips. A
+policy trained at 40\% of the tokens then covers 23\% to 90\%.
+
+Our contributions:
+\begin{itemize}
+  \item \textbf{\method{}}, to our knowledge the first video tokenizer that learns per-region reuse, coarse and split
+        decisions over time with reinforcement learning, bringing a codec's three block modes to the input of a
+        video ViT.
+  \item A distillation reward that keeps RL informative when the backbone is near-perfect on its training data, and a
+        calibrated cost knob that turns one trained policy into a full accuracy--token curve.
+  \item A controlled evaluation on UCF101 \citep{soomro2012ucf101}: budgets set on training clips only, three seeds,
+        paired bootstrap confidence intervals, and variants that isolate RL from imitation, the reward, and token
+        placement. \method{} beats RLT by $+0.46$ points and per-frame learned splitting by $+0.33$ points over the
+        curve, with gains of up to $+1.66$ points at low budgets.
+\end{itemize}
+
+
+% ======================================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Temporal redundancy in video models.} Several lines of work avoid recomputing what did not change.
+CoViAR \citep{wu2018coviar} learns from the motion vectors and residuals of compressed video. Recurrent residual
+modules \citep{pan2018rrm}, skip-convolutions \citep{habibian2021skipconv} and Eventful Transformers
+\citep{dutson2023eventful} update features only where the input or the activations changed, using thresholds or small
+gates, and every frame is still embedded. Token selection \citep{wang2022stts} and training-free token merging
+\citep{choi2024vidtldr} shorten the sequence inside video transformers, and the same problem is now studied for
+video-language models \citep{zhang2026stts, li2026aot}. RLT \citep{choudhury2024rlt} removes repeated tubelets before
+the backbone and encodes their run lengths; we use its static test as a baseline and its length embedding for reused
+regions. \method{} also decides before the backbone, so a reused region is never embedded or attended to, and unlike
+a threshold rule it can coarsen a region that changes.
+
+\paragraph{Adaptive spatial resolution.} FlexiViT \citep{beyer2023flexivit} trains one ViT
+\citep{dosovitskiy2021vit} for many patch sizes. APT \citep{choudhury2026apt} mixes patch sizes within an image by
+local entropy and merges sub-patch embeddings with a zero-initialized MLP so that a pretrained ViT accepts them; we use
+this embedding for \coarse{} tokens. SPLIT \citep{gupta2026split} learns the split decisions with PPO and a Lagrangian
+budget, and our training objective follows it. In video, TokenLearner \citep{ryoo2021tokenlearner} learns a few pooled
+tokens per frame, AdaFrame \citep{wu2019adaframe}, AR-Net \citep{meng2020arnet} and FrameExit
+\citep{ghodrati2021frameexit} choose frames or a resolution per frame, and AdaFocus \citep{wang2021adafocus,
+wang2024uniadafocus} uses RL to choose one crop per frame. These methods act on whole frames or single crops;
+\method{} acts per region and per time slot.
+
+\paragraph{Learning where to compute.} Casting computation as a sequence of discrete choices trained with policy
+gradients goes back to recurrent attention models \citep{mnih2014ram} and conditional computation
+\citep{bengio2015conditional}; BlockDrop \citep{wu2018blockdrop} applies it to skipping residual blocks, and
+\citet{han2022dynamic} survey such dynamic networks. Compute budgets are usually enforced through a Lagrangian on the
+expected cost \citep{altman1999cmdp, tessler2019rcpo}, which in video coding is the classic rate--distortion
+trade-off \citep{sullivan1998rdo}.
+
+% ======================================================================================================
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      box/.style={draw=black!50, rounded corners=3pt, fill=black!3, align=center, minimum height=1.35cm,
+                  inner sep=3pt, text width=#1},
+      pol/.style={draw=splitvblue!75!black, rounded corners=3pt, fill=splitvblue!12, align=center,
+                  minimum height=1.35cm, inner sep=3pt, text width=2.35cm},
+      arr/.style={-{Stealth[length=2mm]}, semithick, black!70},
+      node distance=0.38cm]
+    \node[box=1.55cm] (clip) {\textbf{Video clip}\\16 frames, $224^2$\\$\to$ 8 slots};
+    \node[box=1.95cm, right=of clip] (coarse) {\textbf{Coarse pass}\\49 regions per slot\\($2{\times}32{\times}32$),
+      1 ViT block};
+    \node[pol, right=of coarse] (policy) {\textbf{Policy} $\pi_\theta$\\region mixer + GRU,\\walks slots $1..8$};
+    \node[box=2.0cm, right=of policy] (tokens) {\textbf{Mixed tokens}\\\reuse: 0\quad \coarse: 1\\\splitact: 4};
+    \node[box=1.6cm, right=of tokens] (vit) {\textbf{VideoMAE}\\ViT-S\\(frozen)};
+    \draw[arr] (clip) -- (coarse);
+    \draw[arr] (coarse) -- (policy);
+    \draw[arr] (policy) -- (tokens);
+    \draw[arr] (tokens) -- (vit);
+    \node[above=0.12cm of policy, align=center, text=splitvblue!70!black, font=\scriptsize\itshape]
+      {state: previous action, held token, its age and staleness};
+    \draw[arr, dashed, splitvblue!70!black] (vit.south) -- ++(0,-0.55) -| (policy.south)
+      node[pos=0.25, below, font=\scriptsize\itshape, text=splitvblue!70!black, align=center]
+      {reward $-\big(T^2\,\mathrm{KL}(p_{\text{full}}\,\|\,p_{\text{mask}}) + \lambda N/\nfull\big)/(1+\lambda)$,
+       PPO + dual ascent on $\lambda$};
+  \end{tikzpicture}
+  \caption{\textbf{Overview of \method{}.} A clip is cut into 8 two-frame slots of 49 coarse regions. A one-block
+  coarse pass gives cheap features for every region. The policy walks the slots in order and, for every region,
+  chooses \reuse{} (keep the tokens the region already holds; no new token), \coarse{} (one $32\times32$ token) or
+  \splitact{} (four $16\times16$ tokens), conditioned on what it did before. The mixed token set goes into the frozen
+  backbone. During training, the distance between the backbone's prediction and its own all-token prediction,
+  plus a Lagrangian token cost, is the PPO reward.}
+  \label{fig:method}
+\end{figure}
+
+\subsection{Tokens, regions and actions}
+\label{sec:tokens}
+
+A clip $x$ has 16 frames of $224\times224$ pixels. The backbone, VideoMAE ViT-S \citep{tong2022videomae}, embeds
+$2\times16\times16$ tubelets, giving $S=8$ time slots of $14\times14$ fine tokens, $\nfull = 1568$ in total. We group
+the fine tokens of each slot into $R=49$ regions of $2\times2$ tubelets ($2\times32\times32$ pixels). For every slot
+$s$ and region $r$ the policy picks an action
+\begin{equation}
+  a_{s,r} \in \{\reuse, \coarse, \splitact\}, \qquad c(\reuse)=0,\; c(\coarse)=1,\; c(\splitact)=4,
+\end{equation}
+and the clip uses $N(a)=\sum_{s,r} c(a_{s,r})$ tokens. \coarse{} embeds the region as one token with APT's
+multi-scale embedding \citep{choudhury2026apt}: the resized patch embedding plus a zero-initialized MLP over the
+four sub-patch embeddings, with the position embedding averaged over the region. \splitact{} keeps the four fine
+tokens. \reuse{} adds nothing: the tokens the region already holds stand for slot $s$ as well, and their run length
+grows by one, encoded with RLT's learnable length embedding \citep{choudhury2024rlt}. \reuse{} is not allowed in
+the first slot. Because every token in VideoMAE attends to every other, re-attending to a cached copy of a token
+would save no compute; \reuse{} therefore removes the token, which is the ``true run-length'' form of reuse.
+The backbone pools tokens with a mean weighted by the number of (slot, cell) pairs each token stands for, so an
+all-fine clip is pooled exactly as in the original model.
+
+\subsection{Policy network}
+\label{sec:policy}
+
+The policy (0.42M parameters, width 128) walks the slots in order. For every region it builds a static embedding from
+(i) the coarse-pass features: the region's coarse token after the first frozen ViT block, run on that slot's 49 coarse
+tokens alone; (ii) their change since the previous slot; (iii) SPLIT's cosine dissimilarity between the coarse token
+and its four sub-patch tokens \citep{gupta2026split}; (iv) RLT's four pixel-change scores (log); and (v) the slot
+index. It adds a dynamic embedding of its own history: the previous action, the kind of token the region currently
+holds (coarse or split), that token's age in slots, and how much the coarse features changed since the slot the token
+came from (its staleness). One transformer layer mixes the 49 regions of the slot, a GRU cell per region
+\citep{cho2014gru} carries memory to the next slot, and a small head outputs three logits. The factorized policy treats
+regions as agents with a shared reward, as in multi-agent PPO \citep{yu2022mappo}. Selection costs 1.71 GFLOPs per clip,
+1.5\% of a full forward pass (114.8 GFLOPs), and is included in every GFLOP figure we report.
+
+\subsection{Training}
+\label{sec:training}
+
+\paragraph{Stage A: backbone adaptation.} Starting from the Kinetics-400 fine-tuned VideoMAE ViT-S, we fine-tune the
+backbone with a new classification head on randomly sampled tokenizations (random coarse/split patterns, random
+dropped regions, and random dropped fine tokens), so that no selection rule is favoured. The backbone is then frozen.
+
+\paragraph{Stage B: constrained policy optimization.} The policy should leave the backbone's prediction intact
+while using at most a fraction $\rho$ of the tokens in expectation. We relax this constraint with a Lagrange multiplier
+\citep{altman1999cmdp, tessler2019rcpo}, the same step a codec takes when it minimizes distortion plus $\lambda$ times
+rate \citep{sullivan1998rdo}, and use the per-clip cost of SPLIT \citep{gupta2026split}, normalized by $1+\lambda$:
+\begin{equation}
+  C(x,a;\lambda) = \frac{D(x,a) + \lambda\, N(a)/\nfull}{1+\lambda}.
+\end{equation}
+For every clip we draw $K=4$ action sequences and score each against the mean cost of the other three,
+$\hat A_k = -\big(C_k - \tfrac{1}{K-1}\sum_{j\ne k} C_j\big)$, a leave-one-out baseline \citep{kool2019buy4};
+the scores are then standardized over the batch. The clipped PPO objective \citep{schulman2017ppo} uses one
+probability ratio per (slot, region), all sharing the clip's advantage, plus an entropy bonus. Actions are drawn from
+$(1-\epsilon)\pi_\theta + \epsilon\,\mathrm{uniform}$ with $\epsilon=0.05$, so no action's probability collapses to
+zero. After each batch, dual ascent moves the multiplier toward the budget:
+$\lambda \leftarrow [\lambda + \eta_\lambda(\bar N/\nfull - \rho)]_+$.
+
+\paragraph{Distillation reward.} SPLIT uses the label's cross-entropy as $D$. On UCF101 our backbone is about 99.5\%
+correct on training clips, so that cross-entropy barely varies between tokenizations, and PPO learned to coarsen
+rather than reuse (\cref{app:tuning}). We instead use the divergence from the backbone's own prediction with all
+tokens, softened at temperature $T=2$ \citep{hinton2015distilling}:
+\begin{equation}
+  D(x,a) = T^2\,\mathrm{KL}\big(\mathrm{softmax}(f(x;\text{all})/T)\;\big\|\;\mathrm{softmax}(f(x;a)/T)\big).
+\end{equation}
+It needs one extra forward pass with all tokens per clip and no labels.
+
+\paragraph{Warm-start.} Before PPO, the policy spends one epoch imitating a heuristic with a teacher-forced
+cross-entropy loss, a warm-start we take from SPLIT. The heuristic picks \reuse{} where RLT's test finds all four
+tubelets of a region static (threshold 0.2), then \splitact{} for the changed regions with the highest cosine dissimilarity until the clip reaches $\rho\nfull$ tokens,
+and \coarse{} for the rest. \Cref{sec:credit} shows that the final accuracy does not depend on this step.
+
+\subsection{Deployment with a calibrated cost knob}
+\label{sec:deploy}
+
+PPO controls the expected budget of sampled actions, not that of the deterministic policy; for a per-frame policy we
+found that the mode can sit far from the trained budget (\cref{app:perframe}). At test time \method{} takes
+\begin{equation}
+  a_{s,r} = \arg\max_{a}\;\big[\log \pi_\theta(a \mid \cdot) - \mu\, c(a)\big],
+\end{equation}
+and sets the single scalar $\mu$ by bisection so that the mean token count on 512 \emph{training} clips equals the
+target budget. A policy trained at $\rho=0.4$ covers 23--90\% of the tokens this way. Every budget in this paper is
+set on training clips; no test clip is used to choose $\mu$.
+
+% ======================================================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Data and backbone.} UCF101 \citep{soomro2012ucf101}, split 1: 9,537 training and 3,783 test clips. One
+centre clip of 16 frames at stride 4 and one centre crop per video. The backbone is VideoMAE ViT-S
+\citep{tong2022videomae} fine-tuned on Kinetics-400, adapted by Stage A for 3 epochs (88 min). With all 1,568 tokens
+it scores 95.35\% top-1; with all 392 coarse tokens, 90.91\%.
+
+\paragraph{Baselines.} All baselines use the same Stage A backbone, so no method has a backbone tuned to its own
+token patterns. \textbf{RLT} \citep{choudhury2024rlt}: the official static-tubelet test at thresholds
+$\tau \in \{0.025, \dots, 0.8\}$. \textbf{Per-frame SPLIT}: SPLIT's policy \citep{gupta2026split} retrained on this
+backbone and applied to each slot independently, splitting its top-$k$ regions per slot ($392+24k$ tokens) with the
+same one-block coarse pass; it cannot reuse and never sees another slot. We also report uniform coarse and fine
+grids, random and entropy (APT-style) splitting, a combined RLT + entropy heuristic, and \method{}'s own warm-start
+heuristic.
+
+\paragraph{Matched budgets.} RLT's and per-frame SPLIT's token counts are set by their own thresholds. For each RLT
+threshold we measure RLT's mean token count on 512 training clips and calibrate \method{}'s $\mu$ to that count on
+the same clips; on the test set \method{} then uses 1--3\% \emph{fewer} tokens than RLT in every pair. A second
+calibration matches per-frame SPLIT's fixed budgets ($k = 6, \dots, 42$); on the test set \method{} then uses
+0.4--2.2\% more tokens, worth at most about 0.05 points at the slope of either curve.
+
+\paragraph{Statistics.} We train three seeds of every variant. For each test clip, correctness is averaged over seeds
+(and, for curve-level tests, over the seven budgets), and a paired bootstrap over the 3,783 clips (2,000 resamples)
+gives a 95\% confidence interval \citep{efron1993bootstrap}. The CIs cover clip sampling; we report each seed's gap
+separately, and seeds differ by at most 0.48 points of gap at any budget.
+
+\paragraph{Training details.} Batch of 8 clips, 1 warm-start epoch and 3 PPO epochs at $\rho=0.4$ (about 25 minutes
+per policy). All experiments, including Stage A, ran on a single Apple M5 laptop GPU (PyTorch MPS, bf16).
+Hyperparameters are listed in \cref{app:hparams}.
+
+\subsection{Main results: \method{} vs RLT and per-frame SPLIT}
+\label{sec:main}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_tradeoff.pdf}
+  \caption{\textbf{Accuracy--cost trade-off on UCF101.} Top-1 accuracy on the 3,783 test clips against tokens per
+  clip (left) and GFLOPs per clip with selection included (right). \method{} is the mean of three seeds (shaded:
+  range over seeds); its cost knob is calibrated on training clips to RLT's token counts. Dashed: all 1,568 tokens
+  (95.35\%). \method{} is above RLT at low budgets (93.22\% vs 91.57\% at about 370 tokens) and level with it once
+  accuracy saturates.}
+  \label{fig:tradeoff}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{\method{} vs RLT at matched token budgets} (UCF101 split 1, 3,783 test clips). \method{}'s budget
+  is calibrated on training clips to RLT's mean token count at each threshold $\tau$. Accuracy is the mean of three
+  seeds (range in parentheses); gaps are paired over clips with 95\% bootstrap CIs, bold where the CI excludes 0.}
+  \label{tab:rlt}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrlr@{\hspace{3pt}}l}
+    \toprule
+    RLT $\tau$ & \multicolumn{2}{c}{Tokens} & \multicolumn{2}{c}{Top-1 (\%)} & \multicolumn{2}{c}{Gap (points)} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+     & RLT & \method{} & RLT & \method{} (seed range) & & [95\% CI] \\
+    \midrule
+    \base{full (1568)} & \base{1568} & \base{--} & \base{95.35} & \base{--} & & \\
+    0.8   &  372 &  367 & 91.57 & 93.22 (93.05--93.44) & \better{+1.66} & [+0.99, +2.36] \\
+    0.6   &  468 &  457 & 93.07 & 94.14 (93.92--94.32) & \better{+1.07} & [+0.54, +1.67] \\
+    0.4   &  610 &  593 & 94.26 & 94.58 (94.53--94.63) & +0.32 & [$-$0.14, +0.80] \\
+    0.2   &  838 &  815 & 95.00 & 95.12 (94.95--95.35) & +0.11 & [$-$0.22, +0.48] \\
+    0.1   & 1029 & 1006 & 95.45 & 95.41 (95.19--95.61) & $-$0.04 & [$-$0.31, +0.21] \\
+    0.05  & 1190 & 1173 & 95.40 & 95.37 (95.35--95.37) & $-$0.04 & [$-$0.26, +0.18] \\
+    0.025 & 1326 & 1310 & 95.19 & 95.36 (95.32--95.43) & +0.17 & [$-$0.04, +0.39] \\
+    \midrule
+    \ours \multicolumn{5}{l}{\textbf{Over the curve} (correctness averaged over the 7 budgets)} & \better{+0.46} & [+0.24, +0.71] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Against RLT.} \Cref{tab:rlt} and \cref{fig:tradeoff} compare \method{} with RLT at RLT's own budgets.
+Over the whole curve \method{} is ahead by $+0.46$ points ($[+0.24, +0.71]$), and every seed is ahead on its own. The
+gain is concentrated where UCF101 is not saturated: $+1.66$ points at 24\% of the tokens and $+1.07$ at 30\%, where
+each seed is ahead by 0.85 to 1.88 points. From about half the tokens up, both methods are within 0.35 points of the
+all-token accuracy and they tie; RLT at $\tau=0.1$ even scores above all tokens (95.45 vs 95.35), so there is little
+left to gain. The pattern is the same at equal compute (\cref{sec:efficiency}).
+
+\paragraph{Against per-frame SPLIT.} Calibrated to per-frame SPLIT's fixed budgets, \method{} is ahead by $+0.33$
+points over the curve ($[+0.08, +0.58]$; per seed $+0.40$, $+0.30$, $+0.30$, each with a CI above 0). The gap is
+$+0.52$ to $+0.64$ at 34\%, 53\% and 62\% of the tokens and closes at 80--90\% (\cref{fig:gaps}, right;
+\cref{app:perframe}). Much of this gap comes from the \reuse{} action itself: the warm-start heuristic, which also
+reuses, is already 0.76 points above per-frame SPLIT at the lowest budget. Removing \reuse{} from \method{} confirms
+it: without \reuse{}, \method{} only ties per-frame SPLIT (\cref{sec:ablations}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_paired_gaps.pdf}
+  \caption{\textbf{Paired accuracy gaps at matched budgets.} Left: \method{} minus RLT at each RLT threshold. Right:
+  \method{} minus per-frame SPLIT at each of its fixed budgets. Points average per-clip correctness over three seeds;
+  bars are 95\% paired-bootstrap CIs over the 3,783 test clips; filled points exclude zero; gray ticks are individual
+  seeds.}
+  \label{fig:gaps}
+\end{figure}
+
+\subsection{Crediting reinforcement learning}
+\label{sec:credit}
+
+\method{} is warm-started by imitating a heuristic, so its gain could come from the imitation rather than from RL. We
+train three seeds each of two variants with the same budget and reward: \emph{warm-start only} (imitation, no PPO)
+and \emph{RL only} (PPO from a random initialization, no imitation), plus RL only with the label reward (one seed).
+\Cref{fig:forest,fig:variants} summarize the curve-level tests.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_ablations.pdf}
+  \caption{\textbf{Where the gain comes from.} Accuracy gaps averaged over the seven matched budgets, with 95\%
+  paired-bootstrap CIs over test clips (three seeds averaged unless marked). PPO adds $+0.25$ points over the same
+  policy trained by imitation only; RL alone, from a random policy, beats RLT ($+0.37$), while imitation alone does not
+  ($+0.22$, CI includes 0). The distillation reward beats the label reward by $+0.31$ when RL starts from scratch. The
+  learned placement beats the same actions at random positions by $+0.71$ (seed 0).}
+  \label{fig:forest}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[t]{0.47\linewidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig5_variants.pdf}
+    \captionof{figure}{\textbf{Learning matters most at low budgets.} Gap to RLT at RLT's budgets (seed means).
+    The heuristic is shown only where its token count is within 10\% of RLT's.}
+    \label{fig:variants}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.5\linewidth}
+    \vspace{2pt}
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrr}
+      \toprule
+      RLT $\tau$ (tokens) & \method{} & RL only & WS only & heur. \\
+      \midrule
+      0.8 (372)  & \textbf{+1.66} & +1.58 & +0.83 & +0.85 \\
+      0.6 (468)  & \textbf{+1.07} & +0.71 & +0.36 & +0.16 \\
+      0.4 (610)  & \textbf{+0.32} & +0.23 & +0.03 & +0.29 \\
+      0.2 (838)  & +0.11 & +0.13 & +0.17 & +0.19 \\
+      0.1 (1029) & $-$0.04 & $-$0.13 & $-$0.09 & $-$0.05 \\
+      \bottomrule
+    \end{tabular}
+    \captionof{table}{\textbf{Gap to RLT by training variant} (points, seed means). WS only: warm-start
+    (imitation) without PPO; heur.: the imitated heuristic, which cannot reach budgets above about 1,000 tokens.}
+    \label{tab:variants}
+  \end{minipage}
+\end{figure}
+
+\paragraph{RL is responsible for the gain over RLT.} PPO adds $+0.25$ $[+0.04, +0.44]$ over the same policy trained
+by imitation alone, at the same budgets; imitation alone does not significantly beat RLT ($+0.22$
+$[-0.06, +0.51]$). RL alone, starting from a random policy, does beat RLT ($+0.37$ $[+0.15, +0.61]$) and per-frame
+SPLIT ($+0.33$ $[+0.07, +0.57]$), and ends within 0.1 points of the full method ($+0.10$ $[-0.05, +0.24]$). The
+warm-start makes training easier, but the gain does not depend on it. Learning helps most at low budgets
+(\cref{tab:variants}): at 30\% of the tokens the gap to RLT is $+1.07$ with PPO, $+0.36$ after imitation alone, and
+$+0.16$ for the heuristic that was imitated.
+
+\paragraph{The reward is what makes RL work.} With the label as reward, RL alone only ties RLT ($+0.06$
+$[-0.24, +0.36]$, one seed); the distillation reward beats it by $+0.31$ $[+0.09, +0.55]$.
+
+\paragraph{Where tokens go matters.} Shuffling \method{}'s actions over each clip's region-slots keeps the token count
+of every clip and loses 0.71 points ($[+0.42, +1.00]$ in favour of the learned placement).
+
+\subsection{Ablations}
+\label{sec:ablations}
+
+We remove one component at a time and retrain three seeds with the same recipe. \emph{No reuse} masks the \reuse{}
+action in every slot, so the policy only chooses between \coarse{} and \splitact{} (and its warm-start heuristic never
+reuses). \emph{No memory} removes the GRU state carried across slots and every input about earlier decisions (previous
+action, held token, its age and staleness); each slot is decided from its own coarse-pass features and their change
+since the previous slot. \emph{No warm-start} and \emph{no RL} are the variants of \cref{sec:credit}.
+\Cref{tab:ablation} gives accuracies at the three lowest budgets and \cref{fig:ablation} the whole curve.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig7_ablation.pdf}
+  \caption{\textbf{Removing \reuse{} or memory.} Left: gap to RLT at RLT's seven budgets (seed means of three seeds).
+  A hollow marker is a budget the variant cannot reach: without \reuse{} the policy needs at least 392 tokens, more
+  than RLT's 372. Right: paired accuracy gap to the full \method{} at the same calibrated budget, 95\% CI over test
+  clips; a filled marker means the interval excludes 0, and the faded point is the out-of-reach budget.}
+  \label{fig:ablation}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{Ablations at matched budgets.} Top-1 (\%) at three of RLT's budgets and the curve-level gap to
+  the full \method{} (paired over clips, 95\% CI), seed means of three seeds unless marked. Without \reuse{} the
+  policy cannot go below 392 tokens (all coarse), so the 24\% budget is out of reach and its gap is pooled over the
+  other six. $^\dagger$Compared with seed 0 of \method{} (93.05, 93.92, 94.58 at these budgets).}
+  \label{tab:ablation}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Variant & 24\% (372) & 30\% (468) & 39\% (610) & Gap to \method{} over the curve \\
+    \midrule
+    \base{RLT} & \base{91.57} & \base{93.07} & \base{94.26} & \base{$-$0.46 [$-$0.71, $-$0.24]} \\
+    \ours \textbf{\method{} (full)} & 93.22 & 94.14 & 94.58 & -- \\
+    w/o \reuse{}               & n/a   & 92.50 & 94.04 & $-$0.43 [$-$0.65, $-$0.22] \\
+    w/o memory (GRU + history) & 93.08 & 93.98 & 94.70 & $-$0.09 [$-$0.24, +0.06] \\
+    w/o warm-start (RL only)   & 93.14 & 93.79 & 94.49 & $-$0.10 [$-$0.24, +0.05] \\
+    w/o RL (warm-start only)   & 92.40 & 93.44 & 94.29 & $-$0.25 [$-$0.44, $-$0.04] \\
+    label reward, RL only (1 seed) & 92.07 & 93.63 & 94.18 & $-$0.40 [$-$0.66, $-$0.15] \\
+    random placement (seed 0)$^\dagger$ & 91.81 & 92.60 & 94.13 & $-$0.71 [$-$1.00, $-$0.42] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{\Reuse{} matters most.} Without \reuse{}, \method{} loses $0.43$ $[0.22, 0.65]$ points over the six
+budgets it can reach and no longer beats RLT ($-0.17$ $[-0.45, +0.10]$). It also loses its lead over per-frame SPLIT.
+Pairing each per-frame budget with the nearest RLT-matched one, the full method is ahead by $+0.32$ $[+0.07, +0.57]$,
+while the variant without \reuse{} only ties ($+0.10$ $[-0.12, +0.29]$; per seed $+0.11$, $+0.17$, $+0.00$). The loss sits at low budgets
+(\cref{fig:ablation}, right): 1.64 points at 30\% of the tokens, 0.54 at 39\%, and at most 0.15 from 51\% up. Coarse
+tokens are no substitute. With every region coarse (392 tokens) the variant scores 90.91\%, below RLT with 372 tokens
+(91.57\%); at 30\% of the tokens it keeps 95\% of its region-slots coarse and can afford almost no fine tokens. The
+full policy, at the same budget, reuses 58\% of region-slots and spends what that saves on splitting 25\%.
+
+\paragraph{Memory adds nothing measurable on UCF101.} Without the GRU state and the history inputs, \method{} is within
+noise of the full method ($-0.09$ $[-0.24, +0.06]$; per seed $+0.07$, $-0.19$, $-0.15$) and still beats RLT ($+0.38$
+$[+0.15, +0.62]$). It reuses slightly less (49\% vs 52\% of region-slots at 39\% of the tokens) and keeps more regions
+coarse (18\% vs 13\%). Each slot still sees its coarse-pass features and their change since the previous slot, the
+same evidence RLT's test uses, and with eight slots per clip a reused token is at most seven slots old. Whether memory
+pays off on longer clips, where held tokens can grow staler, we leave open.
+
+\paragraph{The warm-start is not needed; RL is.} As \cref{sec:credit} showed, without the warm-start \method{} is
+within noise of the full method ($-0.10$ $[-0.24, +0.05]$) and still beats RLT ($+0.37$ $[+0.15, +0.61]$). Without RL
+it loses $0.25$ $[0.04, 0.44]$ points and no longer beats RLT ($+0.22$ $[-0.06, +0.51]$). The warm-start makes
+training easier; the gain comes from PPO.
+
+\paragraph{Budget conditioning.} SPLIT trains one policy per budget. \method{} reaches other budgets with the cost knob $\mu$, so one policy trained at
+$\rho=0.4$ already serves the whole curve. We test whether that costs accuracy against policies trained at the target
+budget ($\rho=0.25$ and $0.6$), and against a budget-conditioned policy that receives $\rho$ as an input embedding and is
+trained with $\rho$ drawn per clip from $\{0.25, 0.4, 0.6\}$, with one Lagrange multiplier per value. All are
+evaluated at 25\%, 40\% and 60\% of the tokens, with $\mu$ calibrated on training clips.
+
+All of them land within 0.3 points of each other at every budget (\cref{tab:budget}), and 1.1 to 1.7 points above
+RLT at 25\%. The budget-conditioned policy is $-0.11$ $[-0.74, +0.50]$, $-0.05$ $[-0.50, +0.40]$ and $-0.21$
+$[-0.58, +0.13]$ points from the policy trained at each target, well inside the one-point margin we set in advance. The
+single $\rho=0.4$ policy does as well with the cost knob alone: its three seeds average $+0.11$ $[-0.41, +0.66]$
+against the policy trained at 25\% and $-0.03$ $[-0.32, +0.26]$ against the one trained at 60\%. Seeds of the same
+recipe differ by more than that, from 93.34 to 94.05 at 25\%. Training at the target budget shows at most a small
+effect: at 25\% of the tokens the policy trained at $\rho=0.25$ scores 93.60 and the one trained at $\rho=0.6$ scores
+93.13, one seed each. On UCF101, conditioning on the budget is therefore unnecessary, because the calibrated cost knob
+already turns one policy into a whole curve.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{One policy for all budgets.} Top-1 (\%) at three token budgets, each reached by calibrating $\mu$ on
+  training clips; test-set tokens come out up to 3\% above the target. Rows marked 1 seed compare with seed 0 of the
+  $\rho=0.4$ policy. No pairwise gap between \method{} rows is significant (text).}
+  \label{tab:budget}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{lccc}
+    \toprule
+    Policy & 25\% (392) & 40\% (627) & 60\% (941) \\
+    \midrule
+    \base{RLT (interpolated)} & \base{92.01} & \base{94.37} & \base{95.27} \\
+    trained at the target $\rho$ (1 seed per column) & 93.60 & 94.63 & 95.37 \\
+    one policy, $\rho=0.4$, + cost knob $\mu$ (seed 0) & 93.34 & 94.63 & 95.45 \\
+    \ours \textbf{one policy, $\rho=0.4$, + cost knob $\mu$ (3 seeds)} & 93.72 & 94.53 & 95.35 \\
+    budget-conditioned ($\rho$ as input) + $\mu$ (1 seed) & 93.50 & 94.58 & 95.16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Efficiency}
+\label{sec:efficiency}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{Accuracy at equal compute.} Each curve interpolated at RLT's GFLOPs per clip; \method{}'s and
+  per-frame SPLIT's selection cost (1.71 and 2.0 GFLOPs) is included. Full model: 114.8 GFLOPs, 95.35\%.}
+  \label{tab:flops}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    RLT $\tau$ & GFLOPs (\% of full) & RLT & per-frame SPLIT & \method{} \\
+    \midrule
+    0.6  & 27.7 (24\%) & 93.07 & below range & \textbf{94.09} \\
+    0.4  & 37.2 (32\%) & 94.26 & 94.13 & \textbf{94.60} \\
+    0.2  & 53.5 (47\%) & 95.00 & 94.72 & \textbf{95.15} \\
+    0.1  & 68.4 (60\%) & \textbf{95.45} & 94.88 & 95.40 \\
+    0.05 & 81.4 (71\%) & \textbf{95.40} & 95.18 & 95.36 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{FLOPs.} With its 1.71 GFLOPs of selection counted, \method{} keeps its lead at equal compute
+(\cref{tab:flops}): $+1.02$ points at 24\% of full compute and $+0.34$ at 32\%, and it is level with RLT from 60\%
+up. At RLT's cheapest setting ($\tau=0.8$, 21.8 GFLOPs) \method{} costs 1.0 GFLOPs more, because of selection; its
+cheapest point (22.8 GFLOPs) still scores higher (93.22\%) than RLT at 27.7 GFLOPs (93.07\%).
+
+\paragraph{Wall-clock.} On the MPS backend, which has no variable-length attention, batches are padded to their longest
+clip. At equal tokens \method{}'s throughput matches RLT's from 38\% of the tokens up (107 vs 107 clips/s at about 600
+tokens; 86 vs 86 at about 820), and it is 3--9\% slower at the two lowest budgets, where selection is a larger share
+of the work. At equal accuracy it is faster: 93.22\% at 140 clips/s against RLT's 93.07\% at 130. \method{}'s token
+count also varies less between clips than RLT's (standard deviation 64--249 vs 172--353 tokens), so padded batches
+waste less.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig9_timing.pdf}
+  \caption{\textbf{Where the time goes.} Milliseconds per clip by stage on 496 UCF101 test clips, in batches of 8
+  (MPS, bf16; each stage closed by a device sync). Patch embedding is the same for every method. \method{}'s selection
+  (labelled) includes its coarse pass. Its batches pad to fewer tokens, because its token count varies less between
+  clips.}
+  \label{fig:timing}
+\end{figure}
+
+\paragraph{Where the time goes.} \Cref{fig:timing} splits the time per clip into stages. \method{}'s selection takes
+1.7 to 1.8\,ms per clip against 0.27\,ms for RLT's pixel test: 19\% of its total at 38\% of the tokens and 25\% at
+23\%. Its transformer is cheaper at the same mean token count, because its batches pad to fewer tokens (750 vs 984 at
+about 595 tokens, 449 vs 600 at 362). That more than pays for selection at 38\% of the tokens, where \method{} is 5\% faster
+than RLT (9.3 vs 9.8\,ms), and nearly does at 23\%, where it is 4\% slower (6.9 vs 6.6\,ms). With variable-length attention padding would disappear for both methods, and
+\method{} would be slower by its extra selection time, about 1.5\,ms per clip.
+
+\subsection{What the policy learns}
+\label{sec:analysis}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_actions.pdf}
+  \caption{\textbf{How \method{} spends its budget.} Share of region-slots that are reused (no new token), kept coarse
+  (one $32\times32$ token) or split (four $16\times16$ tokens) at each matched budget. RLT can only keep or drop fine
+  tokens. At low budgets \method{} uses the coarse action for up to 19\% of regions instead of splitting or dropping
+  them; at high budgets it behaves like RLT, reusing less and splitting more.}
+  \label{fig:actions}
+\end{figure}
+
+\Cref{fig:actions} shows how the budget is spent. At low budgets \method{} keeps a share of regions coarse, an option
+RLT does not have; as the budget grows it reuses less and splits more, and its action mix approaches RLT's.
+\Cref{fig:teaser} shows the behaviour on single clips: on a static scene both methods reuse almost everything after
+the first slot, and \method{} saves tokens by encoding that first slot coarsely; on a clip with camera motion, where
+RLT keeps nearly every tubelet, \method{} coarsens the sky and reuses parts of the last slots.
+
+\begin{figure}[!tb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig8_classes.pdf}
+  \caption{\textbf{Where \method{} spends its tokens, by class.} Left: mean tokens per clip for each of the 101 UCF101
+  classes against the share of the class's tubelets that RLT's test finds static ($\tau=0.1$), for RLT at $\tau=0.4$
+  and for \method{} calibrated on training clips to the same budget (610 and 593 tokens on the test set). RLT's budget
+  follows pixel change; \method{}'s varies far less. Right: for the most moving, middle and most static thirds of
+  classes, \method{}'s paired accuracy gap to RLT, pooled over the seven matched budgets (blue), and to \method{}
+  without \reuse{}, pooled over the six budgets that variant can reach (green); 95\% CI, and a filled marker means the
+  interval excludes 0.}
+  \label{fig:classes}
+\end{figure}
+
+\paragraph{Where the budget goes, by class.} We order the 101 classes by how static their clips are, measured as the
+share of fine tubelets that RLT's test drops at $\tau=0.1$, a pixel statistic that does not depend on either method's
+decisions. \method{}'s reuse share tracks it closely (Spearman $+0.96$ $[+0.94, +0.98]$ over classes, bootstrap over
+classes), and so does the share of re-encoded regions that it splits rather than coarsens ($+0.82$ $[+0.74, +0.87]$):
+when little changes, the few regions that do change get fine tokens. The total budget per clip behaves differently
+(\cref{fig:classes}, left). At the same mean budget, RLT's class means range from 277 to 1,162 tokens, following pixel
+change, while \method{}'s range only from 390 to 707. Averaged over the seven budgets, \method{} uses 13\% fewer
+tokens than RLT on the most moving third of classes (890 vs 1,025) and 15\% more on the most static third (739 vs 644).
+The accuracy gain sits where the extra tokens go (\cref{fig:classes}, right). On the most moving third \method{} ties
+RLT with fewer tokens ($-0.14$ $[-0.46, +0.18]$); on the middle and most static thirds it is ahead by $+0.68$
+$[+0.23, +1.13]$ and $+0.85$ $[+0.43, +1.30]$, and by $+1.44$ and $+1.65$ at the three lowest budgets. A fixed pixel
+threshold therefore misallocates the budget across clips: it strips static clips down to few tokens, where accuracy
+then suffers, and keeps most tokens of moving clips, where \method{} matches its accuracy with fewer.
+
+\paragraph{Where \reuse{} matters, by class.} We expected \reuse{} to matter most on the most static classes. It does
+not. At the two lowest budgets the variant without \reuse{} can reach (30\% and 39\%), removing it costs every third:
+$+0.81$ $[+0.17, +1.47]$ points on the most moving, $+1.47$ $[+0.74, +2.25]$ on the middle and $+1.00$
+$[+0.22, +1.79]$ on the most static third. From 51\% up the thirds part ways. The cost stays on the middle third
+($+0.64$ $[+0.30, +1.02]$), vanishes on the most moving ($+0.06$ $[-0.22, +0.36]$), and reverses on the most static,
+where the variant without \reuse{} is ahead by $0.35$ $[0.04, 0.66]$. With tokens to spare, re-encoding a static
+clip's few changing regions, even coarsely, appears to beat holding their earlier tokens. Pooled over all six budgets
+(\cref{fig:classes}, right, green), the cost is significant only on the middle third. \Reuse{} pays off where the
+budget is tight, more than where the scene is still.
+
+\subsection{Moving camera}
+\label{sec:camera}
+
+Pixel-difference rules see change everywhere when the camera moves, so we expected \method{}'s advantage over RLT to
+be largest on clips with camera motion. UCF101 has no camera-motion labels, so we estimate camera motion the way video
+encoders estimate global motion. Between consecutive frames of the clip the model sees, we fit one affine motion to
+the whole image by robust, coarse-to-fine Gauss--Newton alignment, which down-weights pixels that move differently
+from the background, usually the actor. We take the mean displacement of that motion field, in pixels of the 224 crop;
+a clip's camera motion is the median over its 15 frame pairs. The estimator recovers synthetic translations and zooms
+to within 0.02 pixels, and the clips it ranks lowest and highest are fixed-camera shots and fast pans. We split the
+test clips into thirds at the terciles of 1,000 training videos, fixed before looking at any result: \emph{still
+camera} (at most 0.30 pixels per frame step, 1,191 clips), \emph{moving camera} (at least 3.19, 1,228 clips, median
+7.0) and the middle (1,364 clips).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig11_camera.pdf}
+  \caption{\textbf{Camera motion.} Left: mean tokens per test clip against estimated camera motion (deciles of
+  clips), for RLT at $\tau=0.4$ and \method{} calibrated to the same mean budget; dashed lines are the thresholds
+  between the thirds, set on training videos. Right: \method{} minus RLT per camera third, at the same overall
+  budgets (paired over clips, pooled over RLT's seven budgets) and at equal tokens within the third (RLT's
+  accuracy curve on those clips interpolated at \method{}'s token count). 95\% CIs; a filled marker means the
+  interval excludes 0.}
+  \label{fig:camera}
+\end{figure}
+
+\paragraph{RLT spends its budget on camera motion.} At $\tau=0.4$, RLT uses 369 tokens per still-camera clip and 863
+per moving-camera clip, 2.3 times as many. \method{}, at the same mean budget, uses 500 and 650 (\cref{fig:camera},
+left). On moving-camera clips it reuses less (44\% of region-slots, against 63\% on still-camera clips) and keeps more
+regions coarse (20\% against 7\%).
+
+\paragraph{The advantage is not largest on moving-camera clips.} At the same overall budgets, \method{}'s lead over
+RLT comes from still-camera clips ($+1.06$ $[+0.57, +1.59]$ points, and $+2.01$ at the three lowest budgets). On
+moving-camera clips it ties RLT ($-0.07$ $[-0.41, +0.24]$) with 16\% fewer tokens over the curve (893 vs 1,058) and
+23\% fewer at the three lowest budgets (524 vs 681). The moving-minus-still difference is $-1.13$
+$[-1.76, -0.53]$, the opposite of what we expected. Most of it follows from where each method puts its tokens.
+Compared at equal tokens within each third, \method{} is ahead by similar small margins in all three: $+0.41$
+$[-0.06, +0.85]$ on still-camera clips, $+0.24$ $[-0.14, +0.57]$ in the middle and $+0.16$ $[-0.14, +0.57]$ on
+moving-camera clips (\cref{fig:camera}, right). On moving-camera clips \method{} also reaches budgets that RLT cannot:
+with 415 tokens it scores 92.29\%, against 91.45\% for RLT's sparsest setting, which needs 515.
+
+\paragraph{Camera motion or scene?} Camera motion and how static a class is go together. Of the 1,191 still-camera
+clips, 736 belong to the most static third of classes (\cref{sec:analysis}); of the 1,228 moving-camera clips, 790
+belong to the most moving third. Within those class thirds the moving-minus-still difference shrinks to $-0.62$
+$[-1.37, +0.14]$, so this test cannot separate camera motion from scene content. \Reuse{} is tied to positions and
+cannot follow a panning background; removing it costs $+0.30$ $[-0.05, +0.64]$ points on moving-camera clips against
+$+0.49$ $[+0.06, +0.95]$ on still-camera ones, a difference within noise. A dataset with camera-motion labels, such as
+HMDB51 \citep{kuehne2011hmdb}, would test this more directly; we have not run it.
+
+\paragraph{Compensating the reuse test for camera motion does not help.} Video encoders compare a block with the
+motion-compensated reference, not with the same position. We tried the same for RLT's test, warping the earlier frame
+onto the later one by the estimated camera motion before comparing, and checked it on the 1,000 training videos so that
+the test set played no part in the decision. On their moving-camera third, compensated RLT drops more tubelets but moves
+the prediction correspondingly further from the all-token one. At equal tokens it is no closer: the KL difference is
+$-0.0001$ $[-0.0029, +0.0023]$, and top-1 agreement with the all-token prediction is $-0.24$ $[-0.61, +0.02]$ points.
+In this backbone a dropped cell is covered by the token kept at the same position, with its run length extended, and
+after a pan that token no longer shows the cell's content. Reuse that follows the camera would need a backbone whose
+run-length encoding can follow motion, so we did not add compensation to \method{}.
+
+% ======================================================================================================
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{One dataset.} UCF101 is appearance-driven and saturated: RLT at $\tau=0.1$ scores above all tokens. The
+        motion-centric Something-Something v2 \citep{goyal2017ssv2} and Kinetics-400 \citep{kay2017kinetics} are
+        needed to test the method where reuse is risky. \todo{SSv2 results.}
+  \item \textbf{One backbone size and resolution.} ViT-S at $224^2$ and 16 frames; savings should grow with longer and
+        higher-resolution clips, which we have not tested. Longer clips are also where a reused token can grow
+        stale, the case the policy's memory is meant for; on 16 frames it adds nothing measurable
+        (\cref{sec:ablations}).
+  \item \textbf{Camera motion is estimated, not labelled.} Our camera groups come from a global-motion fit, and on
+        UCF101 they overlap with how static the class is, so we cannot separate the two (\cref{sec:camera}).
+        HMDB51's camera-motion labels would.
+  \item \textbf{Wall-clock on padded batches.} Our measurements use a laptop GPU without variable-length attention.
+        Block-diagonal attention on CUDA, as used by RLT, would turn token savings into larger speedups for both
+        methods.
+  \item \textbf{Statistics.} Confidence intervals cover clip sampling with seeds averaged; seed variance is reported but
+        not tested. The label-reward and shuffled-placement controls have one seed.
+  \item \textbf{Selection overhead at the lowest budgets.} At 24\% of the tokens selection adds 1.0 GFLOPs over RLT
+        and about 1.5\,ms per clip on our GPU (\cref{fig:timing}); smaller padding hides it at 38\% of the tokens.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\method{} learns where and when a video transformer needs new tokens. A small recurrent policy that can reuse, coarsen
+or refine each region, trained with PPO against a distillation reward and deployed with a calibrated cost knob, beats
+both the run-length heuristic RLT and per-frame learned splitting at matched token budgets on UCF101, with the
+largest gains at low budgets. Controlled variants show that reinforcement learning, not imitation of a heuristic, is
+responsible for the gain over RLT, and that the reward is what makes it work. Ablations show that the reuse action
+carries the gain over RLT and most of the gain over per-frame SPLIT, while memory across slots adds nothing
+measurable on UCF101's short clips.
+A single policy with the calibrated cost knob serves every budget as well as policies trained for each one, so
+conditioning on the budget is unnecessary here. Its lead over RLT is largest on still-camera clips, not moving-camera
+ones: when the camera moves RLT spends its budget on the motion, and \method{} matches it there with fewer tokens.
+\todo{SSv2 once available.}
+
+% ======================================================================================================
+\providecommand{\natexlab}[1]{#1}
+\begin{thebibliography}{99}
+\small
+\bibitem[Altman(1999)]{altman1999cmdp}
+E.~Altman.
+\newblock \emph{Constrained Markov Decision Processes}.
+\newblock Chapman and Hall/CRC, 1999.
+
+\bibitem[Arnab et~al.(2021)]{arnab2021vivit}
+A.~Arnab, M.~Dehghani, G.~Heigold, C.~Sun, M.~Lu\v{c}i\'c, and C.~Schmid.
+\newblock {ViViT}: A video vision transformer.
+\newblock In \emph{ICCV}, 2021.
+
+\bibitem[Bengio et~al.(2015)]{bengio2015conditional}
+E.~Bengio, P.-L. Bacon, J.~Pineau, and D.~Precup.
+\newblock Conditional computation in neural networks for faster models.
+\newblock \emph{arXiv:1511.06297}, 2015.
+
+\bibitem[Bertasius et~al.(2021)]{bertasius2021timesformer}
+G.~Bertasius, H.~Wang, and L.~Torresani.
+\newblock Is space-time attention all you need for video understanding?
+\newblock In \emph{ICML}, 2021.
+
+\bibitem[Beyer et~al.(2023)]{beyer2023flexivit}
+L.~Beyer, P.~Izmailov, A.~Kolesnikov, M.~Caron, S.~Kornblith, X.~Zhai, M.~Minderer, M.~Tschannen,
+I.~Alabdulmohsin, and F.~Pavetic.
+\newblock {FlexiViT}: One model for all patch sizes.
+\newblock In \emph{CVPR}, 2023.
+
+\bibitem[Cho et~al.(2014)]{cho2014gru}
+K.~Cho, B.~van Merri\"enboer, C.~Gulcehre, D.~Bahdanau, F.~Bougares, H.~Schwenk, and Y.~Bengio.
+\newblock Learning phrase representations using {RNN} encoder-decoder for statistical machine translation.
+\newblock In \emph{EMNLP}, 2014.
+
+\bibitem[Choi et~al.(2024)]{choi2024vidtldr}
+J.~Choi, S.~Lee, J.~Chu, M.~Choi, and H.~J. Kim.
+\newblock {vid-TLDR}: Training free token merging for light-weight video transformer.
+\newblock In \emph{CVPR}, 2024.
+
+\bibitem[Choudhury et~al.(2024)]{choudhury2024rlt}
+R.~Choudhury, G.~Zhu, S.~Liu, K.~Niinuma, K.~M. Kitani, and L.~A. Jeni.
+\newblock Don't look twice: Faster video transformers with run-length tokenization.
+\newblock In \emph{NeurIPS}, 2024.
+
+\bibitem[Choudhury et~al.(2026)]{choudhury2026apt}
+R.~Choudhury, J.~Kim, J.~Park, E.~Yang, L.~A. Jeni, and K.~Kitani.
+\newblock Accelerating vision transformers with adaptive patch sizes.
+\newblock In \emph{ICLR}, 2026.
+
+\bibitem[Dosovitskiy et~al.(2021)]{dosovitskiy2021vit}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, D.~Weissenborn, X.~Zhai, T.~Unterthiner, M.~Dehghani, M.~Minderer,
+G.~Heigold, S.~Gelly, J.~Uszkoreit, and N.~Houlsby.
+\newblock An image is worth 16x16 words: Transformers for image recognition at scale.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem[Dutson et~al.(2023)]{dutson2023eventful}
+M.~Dutson, Y.~Li, and M.~Gupta.
+\newblock Eventful transformers: Leveraging temporal redundancy in vision transformers.
+\newblock In \emph{ICCV}, 2023.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993bootstrap}
+B.~Efron and R.~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman and Hall/CRC, 1993.
+
+\bibitem[Ghodrati et~al.(2021)]{ghodrati2021frameexit}
+A.~Ghodrati, B.~Ehteshami~Bejnordi, and A.~Habibian.
+\newblock {FrameExit}: Conditional early exiting for efficient video recognition.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Goyal et~al.(2017)]{goyal2017ssv2}
+R.~Goyal, S.~Ebrahimi~Kahou, V.~Michalski, J.~Materzynska, S.~Westphal, H.~Kim, V.~Haenel, I.~Fruend,
+P.~Yianilos, M.~Mueller-Freitag, F.~Hoppe, C.~Thurau, I.~Bax, and R.~Memisevic.
+\newblock The ``something something'' video database for learning and evaluating visual common sense.
+\newblock In \emph{ICCV}, 2017.
+
+\bibitem[Gupta et~al.(2026)]{gupta2026split}
+A.~Gupta, J.-S. Dandurand, K.~Qiu, R.~Choudhury, and L.~A. Jeni.
+\newblock Learning hierarchical patch splitting policies for faster vision transformers.
+\newblock In \emph{NeurIPS}, 2026.
+\newblock arXiv:2611.05742.
+
+\bibitem[Habibian et~al.(2021)]{habibian2021skipconv}
+A.~Habibian, D.~Abati, T.~S. Cohen, and B.~Ehteshami~Bejnordi.
+\newblock Skip-convolutions for efficient video processing.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Han et~al.(2022)]{han2022dynamic}
+Y.~Han, G.~Huang, S.~Song, L.~Yang, H.~Wang, and Y.~Wang.
+\newblock Dynamic neural networks: A survey.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 44(11):7436--7456, 2022.
+
+\bibitem[Hinton et~al.(2015)]{hinton2015distilling}
+G.~Hinton, O.~Vinyals, and J.~Dean.
+\newblock Distilling the knowledge in a neural network.
+\newblock \emph{arXiv:1503.02531}, 2015.
+
+\bibitem[Kay et~al.(2017)]{kay2017kinetics}
+W.~Kay, J.~Carreira, K.~Simonyan, B.~Zhang, C.~Hillier, S.~Vijayanarasimhan, F.~Viola, T.~Green, T.~Back,
+P.~Natsev, M.~Suleyman, and A.~Zisserman.
+\newblock The {Kinetics} human action video dataset.
+\newblock \emph{arXiv:1705.06950}, 2017.
+
+\bibitem[Kool et~al.(2019)]{kool2019buy4}
+W.~Kool, H.~van Hoof, and M.~Welling.
+\newblock Buy 4 {REINFORCE} samples, get a baseline for free!
+\newblock In \emph{ICLR Workshop on Deep RL Meets Structured Prediction}, 2019.
+
+\bibitem[Kuehne et~al.(2011)]{kuehne2011hmdb}
+H.~Kuehne, H.~Jhuang, E.~Garrote, T.~Poggio, and T.~Serre.
+\newblock {HMDB}: A large video database for human motion recognition.
+\newblock In \emph{ICCV}, 2011.
+
+\bibitem[Li et~al.(2026)]{li2026aot}
+J.~Li, L.~Jiang, H.~Zhang, and N.~Sebe.
+\newblock Token reduction via local and global contexts optimization for efficient video large language models.
+\newblock In \emph{CVPR}, 2026.
+
+\bibitem[Meng et~al.(2020)]{meng2020arnet}
+Y.~Meng, C.-C. Lin, R.~Panda, P.~Sattigeri, L.~Karlinsky, A.~Oliva, K.~Saenko, and R.~Feris.
+\newblock {AR-Net}: Adaptive frame resolution for efficient action recognition.
+\newblock In \emph{ECCV}, 2020.
+
+\bibitem[Mnih et~al.(2014)]{mnih2014ram}
+V.~Mnih, N.~Heess, A.~Graves, and K.~Kavukcuoglu.
+\newblock Recurrent models of visual attention.
+\newblock In \emph{NeurIPS}, 2014.
+
+\bibitem[Pan et~al.(2018)]{pan2018rrm}
+B.~Pan, W.~Lin, X.~Fang, C.~Huang, B.~Zhou, and C.~Lu.
+\newblock Recurrent residual module for fast inference in videos.
+\newblock In \emph{CVPR}, 2018.
+
+\bibitem[Ryoo et~al.(2021)]{ryoo2021tokenlearner}
+M.~S. Ryoo, A.~Piergiovanni, A.~Arnab, M.~Dehghani, and A.~Angelova.
+\newblock {TokenLearner}: Adaptive space-time tokenization for videos.
+\newblock In \emph{NeurIPS}, 2021.
+
+\bibitem[Schulman et~al.(2017)]{schulman2017ppo}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock \emph{arXiv:1707.06347}, 2017.
+
+\bibitem[Soomro et~al.(2012)]{soomro2012ucf101}
+K.~Soomro, A.~R. Zamir, and M.~Shah.
+\newblock {UCF101}: A dataset of 101 human actions classes from videos in the wild.
+\newblock \emph{arXiv:1212.0402}, 2012.
+
+\bibitem[Sullivan and Wiegand(1998)]{sullivan1998rdo}
+G.~J. Sullivan and T.~Wiegand.
+\newblock Rate-distortion optimization for video compression.
+\newblock \emph{IEEE Signal Processing Magazine}, 15(6):74--90, 1998.
+
+\bibitem[Sullivan et~al.(2012)]{sullivan2012hevc}
+G.~J. Sullivan, J.-R. Ohm, W.-J. Han, and T.~Wiegand.
+\newblock Overview of the high efficiency video coding ({HEVC}) standard.
+\newblock \emph{IEEE Transactions on Circuits and Systems for Video Technology}, 22(12):1649--1668, 2012.
+
+\bibitem[Tessler et~al.(2019)]{tessler2019rcpo}
+C.~Tessler, D.~J. Mankowitz, and S.~Mannor.
+\newblock Reward constrained policy optimization.
+\newblock In \emph{ICLR}, 2019.
+
+\bibitem[Tong et~al.(2022)]{tong2022videomae}
+Z.~Tong, Y.~Song, J.~Wang, and L.~Wang.
+\newblock {VideoMAE}: Masked autoencoders are data-efficient learners for self-supervised video pre-training.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem[Touvron et~al.(2021)]{touvron2021deit}
+H.~Touvron, M.~Cord, M.~Douze, F.~Massa, A.~Sablayrolles, and H.~J\'egou.
+\newblock Training data-efficient image transformers \& distillation through attention.
+\newblock In \emph{ICML}, 2021.
+
+\bibitem[Wang et~al.(2021)]{wang2021adafocus}
+Y.~Wang, Z.~Chen, H.~Jiang, S.~Song, Y.~Han, and G.~Huang.
+\newblock Adaptive focus for efficient video recognition.
+\newblock In \emph{ICCV}, 2021.
+
+\bibitem[Wang et~al.(2022)]{wang2022stts}
+J.~Wang, X.~Yang, H.~Li, L.~Liu, Z.~Wu, and Y.-G. Jiang.
+\newblock Efficient video transformers with spatial-temporal token selection.
+\newblock In \emph{ECCV}, 2022.
+
+\bibitem[Wang et~al.(2024)]{wang2024uniadafocus}
+Y.~Wang et~al.
+\newblock {Uni-AdaFocus}: Spatial-temporal dynamic computation for video recognition.
+\newblock \emph{arXiv:2412.11228}, 2024.
+
+\bibitem[Wiegand et~al.(2003)]{wiegand2003h264}
+T.~Wiegand, G.~J. Sullivan, G.~Bj{\o}ntegaard, and A.~Luthra.
+\newblock Overview of the {H.264/AVC} video coding standard.
+\newblock \emph{IEEE Transactions on Circuits and Systems for Video Technology}, 13(7):560--576, 2003.
+
+\bibitem[Wu et~al.(2018{\natexlab{a}})]{wu2018coviar}
+C.-Y. Wu, M.~Zaheer, H.~Hu, R.~Manmatha, A.~J. Smola, and P.~Kr\"ahenb\"uhl.
+\newblock Compressed video action recognition.
+\newblock In \emph{CVPR}, 2018{\natexlab{a}}.
+
+\bibitem[Wu et~al.(2018{\natexlab{b}})]{wu2018blockdrop}
+Z.~Wu, T.~Nagarajan, A.~Kumar, S.~Rennie, L.~S. Davis, K.~Grauman, and R.~Feris.
+\newblock {BlockDrop}: Dynamic inference paths in residual networks.
+\newblock In \emph{CVPR}, 2018{\natexlab{b}}.
+
+\bibitem[Wu et~al.(2019)]{wu2019adaframe}
+Z.~Wu, C.~Xiong, C.-Y. Ma, R.~Socher, and L.~S. Davis.
+\newblock {AdaFrame}: Adaptive frame selection for fast video recognition.
+\newblock In \emph{CVPR}, 2019.
+
+\bibitem[Yu et~al.(2022)]{yu2022mappo}
+C.~Yu, A.~Velu, E.~Vinitsky, J.~Gao, Y.~Wang, A.~Bayen, and Y.~Wu.
+\newblock The surprising effectiveness of {PPO} in cooperative multi-agent games.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2022.
+
+\bibitem[Zhang et~al.(2026)]{zhang2026stts}
+J.~Zhang et~al.
+\newblock Unified spatio-temporal token scoring for efficient video {VLMs}.
+\newblock \emph{arXiv:2603.18004}, 2026.
+
+\end{thebibliography}
+
+% ======================================================================================================
+\clearpage
+\appendix
+\section{Implementation details}
+\label{app:hparams}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{Hyperparameters.}}
+  \label{tab:hparams}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llp{7.3cm}}
+    \toprule
+    Stage & Setting & Value \\
+    \midrule
+    Stage A & initialization & VideoMAE ViT-S, Kinetics-400 fine-tuned; new 101-way head \\
+            & tokenizations & random coarse/split, plus random dropped regions or dropped fine tubelets \\
+            & optimizer & AdamW, lr $2\times10^{-5}$ (pretrained), $2\times10^{-4}$ (new parts), weight decay 0.05 \\
+            & schedule & 3 epochs, batch 4, 300 warm-up steps, label smoothing 0.1 \\
+    \midrule
+    Policy  & coarse pass & first ViT block over each slot's 49 coarse tokens \\
+            & network & width 128, 1 transformer layer (4 heads), GRU cell per region, 0.42M parameters \\
+    \midrule
+    Warm-start & epochs, lr & 1, $10^{-3}$ (AdamW, weight decay 0.01) \\
+               & heuristic & \reuse{} if RLT-static at $\tau=0.2$; \splitact{} by cosine dissimilarity up to $\rho\nfull$ \\
+    \midrule
+    PPO & budget $\rho$, initial $\lambda$, dual lr & 0.4, 0.1, 0.1 \\
+        & rollouts $K$, clips per batch & 4, 8 \\
+        & epochs, PPO epochs per batch & 3, 2 \\
+        & lr, clip, entropy bonus & $10^{-4}$, 0.1, 0.001 \\
+        & exploration floor $\epsilon$ & 0.05 \\
+        & reward & $T^2\,\mathrm{KL}$ to the all-token prediction, $T=2$ \\
+    \midrule
+    Deployment & calibration & bisection on $\mu$ over 512 training clips, 30 steps \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Correctness checks.} With every region split, our re-implementation of the backbone matches the Hugging
+Face VideoMAE output to $7\times10^{-7}$, and a padded batch with mixed token counts matches single-clip forward passes
+to $2\times10^{-7}$. The analytic FLOP count matches PyTorch's FLOP counter at 392 and 1,568 tokens (22.4 and 114.8
+GFLOPs).
+
+\section{Reward and tuning history}
+\label{app:tuning}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{Tuning runs} at $\rho=0.4$ (one seed each). The label reward fails the proposal's own check, ``is
+  the reuse action being used?''.}
+  \label{tab:tuning}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lllp{6.2cm}}
+    \toprule
+    Run & Reward & Entropy & Outcome \\
+    \midrule
+    A & label CE & 0.01  & entropy rose to 1.03 of a maximum 1.10; sampling became nearly uniform \\
+    B & label CE & 0.001 & stable, but coarsened 64\% of cells at 39\% of the tokens and reused only 10--16\% \\
+    \ours D & KL, $T=2$ & 0.001 & reuses 23--63\% of cells; almost never coarsens above 45\% of the tokens \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Runs A and B sit below RLT at every budget up to 66\% of the tokens, by 0.16 to 0.66 points (CIs span 0). Run D
+changed both the reward and the warm-start threshold (0.1 to 0.2). The RL-only variants of \cref{sec:credit}
+separate the two: with no warm-start at all, the distillation reward still reaches the full method's accuracy, while
+the label reward only ties RLT.
+
+\section{Per-frame SPLIT}
+\label{app:perframe}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{\method{} vs per-frame SPLIT at per-frame SPLIT's budgets} ($392+24k$ tokens). \method{} is
+  calibrated on training clips to each budget; three-seed mean and range.}
+  \label{tab:perframe}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrlrl}
+    \toprule
+    $k$ & tokens & per-frame SPLIT & \method{} tokens & \method{} (range) & gap & [95\% CI] \\
+    \midrule
+     6 &  536 & 93.87 &  548 & 94.51 (94.42--94.61) & \better{+0.64} & [+0.10, +1.23] \\
+    12 &  680 & 94.45 &  694 & 94.70 (94.53--95.00) & +0.26 & [$-$0.23, +0.76] \\
+    18 &  824 & 94.71 &  840 & 95.23 (95.06--95.43) & \better{+0.52} & [+0.08, +0.95] \\
+    24 &  968 & 94.74 &  987 & 95.36 (95.19--95.48) & \better{+0.62} & [+0.21, +1.00] \\
+    30 & 1112 & 95.06 & 1132 & 95.34 (95.29--95.40) & +0.28 & [$-$0.06, +0.61] \\
+    36 & 1256 & 95.29 & 1270 & 95.34 (95.27--95.43) & +0.04 & [$-$0.25, +0.33] \\
+    42 & 1400 & 95.37 & 1406 & 95.35 (95.27--95.43) & $-$0.03 & [$-$0.29, +0.25] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Per-frame SPLIT is SPLIT's decision network (parent-to-children cross-attention and an MLP) retrained on our Stage A
+backbone with SPLIT's recipe (cosine warm-start, then PPO at $\rho=0.4$ with the label reward) and applied to each slot
+on its own. It beats random splitting at equal tokens ($+0.28$ $[+0.04, +0.54]$) but ties entropy splitting
+($+0.01$). Deployed with SPLIT's deterministic rule (split where the logit is positive), it splits almost nothing
+(392 $\pm$ 2 tokens): during PPO the sampled masks met the budget with split probabilities near 0.2, so the rule
+never fired. We therefore deploy it with per-slot top-$k$, and \method{} with the calibrated cost knob
+(\cref{sec:deploy}).
+
+\section{Sanity check on images}
+\label{app:images}
+
+Before moving to video we reproduced a small SPLIT: DeiT-S \citep{touvron2021deit} on Imagewoof (10 dog breeds, 3,929
+validation images) with a two-level quadtree and a PPO policy, evaluated at equal tokens against random and entropy
+splitting. With a one-block coarse pass the policy beats random by $+0.72$ $[+0.46, +0.97]$ points averaged over
+budgets and ties entropy ($+0.21$ $[-0.00, +0.44]$); with four blocks it beats entropy too ($+0.28$
+$[+0.09, +0.49]$), at 8.6\% selection cost. As SPLIT found, learned and entropy splits are close on classification
+images; on video, the temporal \reuse{} decision is where learning pays off.
+
+\section{Demo}
+\label{app:demo}
+
+The supplementary video runs five panels side by side on one video: the input with all tokens, RLT, per-frame SPLIT,
+the \reuse{} + \splitact{} heuristic that \method{} imitates during its warm-start, and \method{}. The video is cut
+into the model's 16-frame clips, and every method is set to the same mean token count over them (608 tokens, 39\% of
+1,568). This per-video match is for the picture only; the budgets of \cref{sec:experiments} are set on training
+clips. Each $32\times32$ region is drawn as in \cref{fig:teaser}: faded when no new token is spent, a single square
+for one coarse token, a $2\times2$ grid for four fine tokens. Under each panel are the clip's token count and the
+backbone's top-1 class with those tokens. The video is rendered by \texttt{figures/tokenizer\_video.py}.
+\todo{video URL; use a clip we have the rights to publish.}
+
+\end{document}

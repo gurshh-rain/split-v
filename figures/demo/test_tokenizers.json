@@ -1,0 +1,198 @@
+{
+ "video": "splitv/test.mp4",
+ "frames": 530,
+ "fps": 30.0,
+ "clips": 9,
+ "target_tokens": 608,
+ "ucf101_settings_on_this_video": {
+  "rlt_tau0.4": 934.2222290039062,
+  "splitv_mu_ucf101": 749.111083984375
+ },
+ "methods": {
+  "input": {
+   "knob": "all tokens",
+   "tokens_per_clip": [
+    1568,
+    1568,
+    1568,
+    1568,
+    1568,
+    1568,
+    1568,
+    1568,
+    1568
+   ],
+   "mean_tokens": 1568.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.897,
+    0.657,
+    0.916,
+    0.911,
+    0.885,
+    0.903,
+    0.727,
+    0.917,
+    0.916
+   ]
+  },
+  "rlt": {
+   "knob": "tau 0.861",
+   "tokens_per_clip": [
+    409,
+    901,
+    556,
+    517,
+    786,
+    459,
+    656,
+    563,
+    625
+   ],
+   "mean_tokens": 608.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.883,
+    0.644,
+    0.921,
+    0.913,
+    0.843,
+    0.906,
+    0.842,
+    0.914,
+    0.918
+   ]
+  },
+  "perframe": {
+   "knob": "k 9",
+   "tokens_per_clip": [
+    608,
+    608,
+    608,
+    608,
+    608,
+    608,
+    608,
+    608,
+    608
+   ],
+   "mean_tokens": 608.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.895,
+    0.742,
+    0.887,
+    0.912,
+    0.883,
+    0.896,
+    0.824,
+    0.901,
+    0.899
+   ]
+  },
+  "heuristic": {
+   "knob": "rho 0.389, tau 0.2",
+   "tokens_per_clip": [
+    609,
+    608,
+    608,
+    607,
+    609,
+    609,
+    609,
+    608,
+    607
+   ],
+   "mean_tokens": 608.2222290039062,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.891,
+    0.642,
+    0.901,
+    0.917,
+    0.883,
+    0.898,
+    0.852,
+    0.918,
+    0.91
+   ]
+  },
+  "splitv": {
+   "knob": "mu +0.030",
+   "tokens_per_clip": [
+    624,
+    590,
+    565,
+    632,
+    589,
+    580,
+    679,
+    591,
+    622
+   ],
+   "mean_tokens": 608.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.918,
+    0.786,
+    0.911,
+    0.911,
+    0.885,
+    0.918,
+    0.806,
+    0.91,
+    0.928
+   ]
+  }
+ }
+}

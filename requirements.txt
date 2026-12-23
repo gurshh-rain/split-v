@@ -4,3 +4,6 @@ timm>=1.0
 numpy
 pillow
 matplotlib
+# Phase 2+ (video)
+transformers>=5      # VideoMAE checkpoints (weights are copied into splitv.video_vit); tested with 5.27
+av>=12               # PyAV, decodes UCF101 clips
