@@ -786,6 +786,11 @@ FIG_LAYOUT=neurips python figures/phase6.py   # the same figures at 5.5 in into 
 - **`splitv/time_breakdown.py`** times patch embedding, selection, token gathering and the transformer, each closed by
   a device sync. It covers all tokens, RLT and SPLIT-V at two matched budgets.
 - **`figures/tokenizer_video.py`** renders the side-by-side demo video in `figures/demo/`.
+  The paper's demo is `figures/demo/pexels_tokenizers.mp4`, rendered from `splitv/pexels.mp4`. That is a 14 s 4K
+  skiing clip with the camera following the skier, by Adrien Jacta on Pexels (free license; credit given, though not
+  required): https://www.pexels.com/video/ski-montagne-skier-piste-de-ski-4274798/. At 608 tokens per clip, every
+  method keeps the all-token prediction, Skiing (0.88 to 0.94), on all 6 clips. Publish the rendered demo, not the
+  raw clip.
 - **`eval_video.py`**: the summary plot now cycles its colours. With more than six policies it used to crash after
   saving the results.
 

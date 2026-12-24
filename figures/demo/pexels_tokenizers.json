@@ -1,0 +1,153 @@
+{
+ "video": "splitv/pexels.mp4",
+ "frames": 353,
+ "fps": 25.0,
+ "clips": 6,
+ "target_tokens": 608,
+ "ucf101_settings_on_this_video": {
+  "rlt_tau0.4": 560.1666870117188,
+  "splitv_mu_ucf101": 637.8333129882812
+ },
+ "methods": {
+  "input": {
+   "knob": "all tokens",
+   "tokens_per_clip": [
+    1568,
+    1568,
+    1568,
+    1568,
+    1568,
+    1568
+   ],
+   "mean_tokens": 1568.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.917,
+    0.91,
+    0.923,
+    0.931,
+    0.938,
+    0.934
+   ]
+  },
+  "rlt": {
+   "knob": "tau 0.359",
+   "tokens_per_clip": [
+    529,
+    712,
+    488,
+    509,
+    691,
+    719
+   ],
+   "mean_tokens": 608.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.92,
+    0.916,
+    0.918,
+    0.93,
+    0.938,
+    0.929
+   ]
+  },
+  "perframe": {
+   "knob": "k 9",
+   "tokens_per_clip": [
+    608,
+    608,
+    608,
+    608,
+    608,
+    608
+   ],
+   "mean_tokens": 608.0,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.926,
+    0.877,
+    0.931,
+    0.94,
+    0.93,
+    0.935
+   ]
+  },
+  "heuristic": {
+   "knob": "rho 0.389, tau 0.2",
+   "tokens_per_clip": [
+    608,
+    607,
+    607,
+    609,
+    609,
+    609
+   ],
+   "mean_tokens": 608.1666870117188,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.917,
+    0.892,
+    0.932,
+    0.934,
+    0.936,
+    0.933
+   ]
+  },
+  "splitv": {
+   "knob": "mu -0.025",
+   "tokens_per_clip": [
+    557,
+    634,
+    535,
+    576,
+    670,
+    677
+   ],
+   "mean_tokens": 608.1666870117188,
+   "top1": [
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing",
+    "Skiing"
+   ],
+   "conf": [
+    0.921,
+    0.922,
+    0.926,
+    0.93,
+    0.93,
+    0.928
+   ]
+  }
+ }
+}

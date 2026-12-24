@@ -1193,12 +1193,14 @@ images; on video, the temporal \reuse{} decision is where learning pays off.
 \label{app:demo}
 
 The supplementary video runs five panels side by side on one video: the input with all tokens, RLT, per-frame SPLIT,
-the \reuse{} + \splitact{} heuristic that \method{} imitates during its warm-start, and \method{}. The video is cut
+the \reuse{} + \splitact{} heuristic that \method{} imitates during its warm-start, and \method{}. The input is a
+14-second skiing clip by Adrien Jacta, published on Pexels under its free license, in which the camera follows the
+skier, so the background moves in every frame. Skiing is a UCF101 class, but this clip is not in UCF101. The video is cut
 into the model's 16-frame clips, and every method is set to the same mean token count over them (608 tokens, 39\% of
 1,568). This per-video match is for the picture only; the budgets of \cref{sec:experiments} are set on training
 clips. Each $32\times32$ region is drawn as in \cref{fig:teaser}: faded when no new token is spent, a single square
 for one coarse token, a $2\times2$ grid for four fine tokens. Under each panel are the clip's token count and the
-backbone's top-1 class with those tokens. The video is rendered by \texttt{figures/tokenizer\_video.py}.
-\todo{video URL; use a clip we have the rights to publish.}
+backbone's top-1 class with those tokens. All five keep the all-token prediction, Skiing, on all six clips. The video
+is rendered by \texttt{figures/tokenizer\_video.py}. \todo{video URL.}
 
 \end{document}
