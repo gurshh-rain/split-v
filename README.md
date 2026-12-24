@@ -904,11 +904,22 @@ machine. Each stage is closed by a device sync. Times are milliseconds per clip.
    chosen actions slot by slot.
 
 What these results do not show:
-- **Only one dataset** (as in Phase 4). The H2 and SSv2 results are still missing.
+- **Only one dataset** (as in Phase 4). The moving-camera test (H2) ran on UCF101 only (Phase 5 part A); HMDB51 and
+  SSv2 were not run.
 - **The ρ = 0.25, ρ = 0.6 and budget-conditioned policies have one seed each.** Seed spread at 25% (0.7 points) is
   larger than the gaps between them, so small differences are not resolved.
 - **The thirds are defined by RLT's own static statistic.** It is a pixel measure. It is not camera motion, which is
   H2's subject.
 - **Timing is on MPS with padded batches**, as in Phase 4.
+
+## License
+
+The code is under the MIT license (see `LICENSE`). The MIT license does not cover:
+- **Datasets.** UCF101, and SSv2 or HMDB51 if added later, keep their own terms. None of them are in this repo.
+- **Pretrained weights.** The VideoMAE checkpoint `MCG-NJU/videomae-small-finetuned-kinetics` is downloaded from
+  Hugging Face under its own license. Checkpoints trained here (`*.pt`) are not in the repo.
+- **Videos.** The demo in `figures/demo/pexels_*` is rendered from a clip by Adrien Jacta, which stays under the
+  Pexels license: https://www.pexels.com/license/. `splitv/test.mp4` and its renders are not covered either.
+- **The paper** (`paper/`), which carries the license chosen for it on arXiv.
 
 # split-v

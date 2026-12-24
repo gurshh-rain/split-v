@@ -2,7 +2,7 @@
 % The preamble reproduces the NeurIPS layout (5.5 x 9 in text block, Times, title rules, author-year citations).
 % To submit, swap the layout block for the official style file, e.g. \usepackage[preprint]{neurips_2026}.
 % Figures are in figures/ (upload the whole paper/ folder). Red [TODO] marks are open items.
-% Every reference in the bibliography at the end must be checked against the published version before submission.
+% The references were checked against arXiv, Crossref and the DOIs on 2026-12-23.
 
 \documentclass[10pt]{article}
 
@@ -50,7 +50,7 @@
 \makeatother
 
 \fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
-  \fancyfoot[L]{\small Preprint. Under review.}}
+  \fancyfoot[L]{\small Preprint.}}
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
@@ -115,24 +115,20 @@
 \thispagestyle{firstpage}
 
 \begin{abstract}
-Video codecs spend bits unevenly: for every block they decide whether to skip it and copy the previous frame, code it
-as one large block, or split it into small ones, trading distortion against rate with a Lagrange multiplier. Video
-transformers spend tokens evenly, one per $2\times16\times16$ tubelet whether or not anything changed. \method{} gives
-a video ViT a learned version of the codec's decision. A 0.42M-parameter recurrent policy walks the two-frame slots of
-a clip and, for every $32\times32$ region, \textbf{reuses} the region's earlier tokens at no cost, encodes it as one
-\textbf{coarse} token, or \textbf{splits} it into four fine tokens. We train it with PPO under a Lagrangian token
-budget. The backbone is almost always right on its training clips, so the label likelihood carries little signal; the
-reward is instead the KL divergence to the backbone's own all-token prediction. At test time one cost knob, calibrated
-on training clips, sets the budget. On UCF101 with a VideoMAE ViT-S backbone, \method{} beats Run-Length Tokenization
-(RLT) at matched token budgets by $+0.46$ points averaged over the accuracy--token curve (95\% CI $[+0.24, +0.71]$,
-three seeds) and by up to $+1.66$ points at 24\% of the tokens, and it beats a per-frame learned splitting policy by
-$+0.33$ $[+0.08, +0.58]$. Controlled variants credit reinforcement learning for the gain: imitating a heuristic alone
-does not beat RLT, while PPO from a random initialization does.
-Without the reuse action the policy loses $0.43$ points and its lead over both baselines; the recurrent memory adds no measurable
-accuracy on UCF101's 16-frame clips. One policy trained at a single budget serves the whole curve through the cost
-knob, as well as policies trained for each budget or conditioned on it. When the camera moves, RLT's pixel test
-spends 2.3 times as many tokens; \method{} matches its accuracy there with 16\% fewer and gains most on still-camera
-clips.
+For every block, a video codec decides whether to skip it, code it as one large block, or split it into small ones,
+trading distortion against rate. A video transformer spends one token per $2\times16\times16$ tubelet whether or not
+anything changed. \method{} gives a video ViT a learned version of the
+codec's decision. A 0.42M-parameter recurrent policy walks the two-frame slots of a clip and, for every $32\times32$
+region, \textbf{reuses} its earlier tokens at no cost, encodes it as one \textbf{coarse} token, or \textbf{splits} it
+into four fine tokens. It is trained with PPO under a Lagrangian token budget, rewarded by the KL divergence to the
+backbone's own all-token prediction, and at test time one calibrated cost knob sets the budget. On UCF101 with a
+VideoMAE ViT-S, \method{} beats Run-Length Tokenization (RLT) at matched budgets by $+0.46$ points averaged
+over the accuracy--token curve (95\% CI $[+0.24, +0.71]$, three seeds) and by up to $+1.66$ points at 24\% of the
+tokens, and it beats per-frame learned splitting by $+0.33$ $[+0.08, +0.58]$. Controlled variants credit
+reinforcement learning: imitating a heuristic does not beat RLT, while PPO from scratch does. Without
+the reuse action the policy loses $0.43$ points and its lead over both baselines. When the camera moves, RLT spends 2.3
+times as many tokens; \method{} matches its accuracy there with 16\% fewer, though its gains are largest on
+still-camera clips. Code and demo: \url{https://github.com/gurshh-rain/split-v}.
 \end{abstract}
 
 % ======================================================================================================
@@ -823,7 +819,7 @@ run-length encoding can follow motion, so we did not add compensation to \method
 \begin{itemize}
   \item \textbf{One dataset.} UCF101 is appearance-driven and saturated: RLT at $\tau=0.1$ scores above all tokens. The
         motion-centric Something-Something v2 \citep{goyal2017ssv2} and Kinetics-400 \citep{kay2017kinetics} are
-        needed to test the method where reuse is risky. \todo{SSv2 results.}
+        needed to test the method where reuse is risky; we have not run them.
   \item \textbf{One backbone size and resolution.} ViT-S at $224^2$ and 16 frames; savings should grow with longer and
         higher-resolution clips, which we have not tested. Longer clips are also where a reused token can grow
         stale, the case the policy's memory is meant for; on 16 frames it adds nothing measurable
@@ -853,7 +849,9 @@ measurable on UCF101's short clips.
 A single policy with the calibrated cost knob serves every budget as well as policies trained for each one, so
 conditioning on the budget is unnecessary here. Its lead over RLT is largest on still-camera clips, not moving-camera
 ones: when the camera moves RLT spends its budget on the motion, and \method{} matches it there with fewer tokens.
-\todo{SSv2 once available.}
+The next tests are motion-centric data such as Something-Something v2, where reuse is riskier, and longer clips, where
+a reused token can go stale and the policy's memory has more to do.
+
 
 % ======================================================================================================
 \providecommand{\natexlab}[1]{#1}
@@ -1039,10 +1037,10 @@ J.~Wang, X.~Yang, H.~Li, L.~Liu, Z.~Wu, and Y.-G. Jiang.
 \newblock Efficient video transformers with spatial-temporal token selection.
 \newblock In \emph{ECCV}, 2022.
 
-\bibitem[Wang et~al.(2024)]{wang2024uniadafocus}
-Y.~Wang et~al.
+\bibitem[Wang et~al.(2025)]{wang2024uniadafocus}
+Y.~Wang, H.~Zhang, Y.~Yue, S.~Song, C.~Deng, J.~Feng, and G.~Huang.
 \newblock {Uni-AdaFocus}: Spatial-temporal dynamic computation for video recognition.
-\newblock \emph{arXiv:2412.11228}, 2024.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 47(3):1782--1799, 2025.
 
 \bibitem[Wiegand et~al.(2003)]{wiegand2003h264}
 T.~Wiegand, G.~J. Sullivan, G.~Bj{\o}ntegaard, and A.~Luthra.
@@ -1070,7 +1068,7 @@ C.~Yu, A.~Velu, E.~Vinitsky, J.~Gao, Y.~Wang, A.~Bayen, and Y.~Wu.
 \newblock In \emph{NeurIPS Datasets and Benchmarks}, 2022.
 
 \bibitem[Zhang et~al.(2026)]{zhang2026stts}
-J.~Zhang et~al.
+J.~Zhang, Y.~Yang, R.~Tripathi, W.~Han, R.~Krishna, C.~Clark, Y.~J. Lee, and S.~Lee.
 \newblock Unified spatio-temporal token scoring for efficient video {VLMs}.
 \newblock \emph{arXiv:2603.18004}, 2026.
 
@@ -1201,6 +1199,7 @@ into the model's 16-frame clips, and every method is set to the same mean token 
 clips. Each $32\times32$ region is drawn as in \cref{fig:teaser}: faded when no new token is spent, a single square
 for one coarse token, a $2\times2$ grid for four fine tokens. Under each panel are the clip's token count and the
 backbone's top-1 class with those tokens. All five keep the all-token prediction, Skiing, on all six clips. The video
-is rendered by \texttt{figures/tokenizer\_video.py}. \todo{video URL.}
+is rendered by \texttt{figures/tokenizer\_video.py}; it is at
+\url{https://github.com/gurshh-rain/split-v/tree/main/figures/demo}, at real speed and at half speed.
 
 \end{document}
