@@ -27,6 +27,8 @@ def strip_comments(tex):
 def plain_abstract(tex):
     a = tex[tex.index("\\begin{abstract}") + len("\\begin{abstract}"):tex.index("\\end{abstract}")]
     a = a.replace("\\method{}", "SPLIT-V")
+    for cmd, word in (("reuse", "reuse"), ("Reuse", "Reuse"), ("coarse", "coarse"), ("splitact", "split")):
+        a = a.replace(f"\\{cmd}{{}}", word)  # small-caps action names: plain words in the metadata
     a = re.sub(r"\\(?:textbf|emph|url)\{([^}]*)\}", r"\1", a)
     a = re.sub(r"\$([^$]*)\$", lambda m: m.group(1).replace("\\times", "x"), a)
     a = a.replace("\\%", "%").replace("--", "-").replace("~", " ")
