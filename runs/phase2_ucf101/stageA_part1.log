@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+masks=random pool=coverage 9537 train clips, 7152 steps of 4 x 1, saving runs/phase2_ucf101/backbone.pt
+epoch 0 step 100/2384 loss 4.617 tokens 979/1568 6.1 clips/s (1.1 min)
+epoch 0 step 200/2384 loss 4.477 tokens 908/1568 6.9 clips/s (2.1 min)
+epoch 0 step 300/2384 loss 4.199 tokens 960/1568 6.5 clips/s (3.1 min)
+epoch 0 step 400/2384 loss 3.787 tokens 941/1568 5.6 clips/s (4.3 min)
+epoch 0 step 500/2384 loss 3.281 tokens 954/1568 6.6 clips/s (5.3 min)
+epoch 0 step 600/2384 loss 2.943 tokens 901/1568 7.0 clips/s (6.2 min)
+epoch 0 step 700/2384 loss 2.527 tokens 899/1568 6.9 clips/s (7.2 min)
+epoch 0 step 800/2384 loss 2.138 tokens 964/1568 6.5 clips/s (8.2 min)
+epoch 0 step 900/2384 loss 1.858 tokens 939/1568 6.4 clips/s (9.3 min)
+epoch 0 step 1000/2384 loss 1.652 tokens 987/1568 6.0 clips/s (10.4 min)
+epoch 0 step 1100/2384 loss 1.453 tokens 964/1568 6.3 clips/s (11.4 min)
+epoch 0 step 1200/2384 loss 1.387 tokens 955/1568 6.5 clips/s (12.5 min)
+epoch 0 step 1300/2384 loss 1.244 tokens 977/1568 0.8 clips/s (20.6 min)
+epoch 0 step 1400/2384 loss 1.269 tokens 876/1568 0.4 clips/s (36.5 min)

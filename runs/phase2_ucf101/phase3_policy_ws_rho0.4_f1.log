@@ -1,0 +1,8 @@
+backbone runs/phase2_ucf101/backbone.pt; rho=0.4: 10 splits per slot = 632 tokens of 1568; per-slot coarse pass of 1 blocks; 0.37M policy params
+warm-start 0 step 200/1192 bce 0.247 (16s)
+warm-start 0 step 400/1192 bce 0.212 (31s)
+warm-start 0 step 600/1192 bce 0.197 (47s)
+warm-start 0 step 800/1192 bce 0.181 (63s)
+warm-start 0 step 1000/1192 bce 0.238 (78s)
+after warm-start: test subset acc top-k 0.9570 | native 0.9492 at 606 tokens
+saved runs/phase2_ucf101/vpolicy_ws_rho0.4_f1.pt (1.8 min)

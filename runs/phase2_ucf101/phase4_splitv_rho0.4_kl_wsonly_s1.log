@@ -1,0 +1,8 @@
+backbone runs/phase2_ucf101/backbone.pt; rho=0.4 (627 of 1568 tokens); coarse pass 1 blocks; 0.42M policy params
+warm-start 0 step 200/1192 ce 0.204 (18s)
+warm-start 0 step 400/1192 ce 0.162 (34s)
+warm-start 0 step 600/1192 ce 0.180 (51s)
+warm-start 0 step 800/1192 ce 0.144 (67s)
+warm-start 0 step 1000/1192 ce 0.136 (83s)
+after warm-start (test subset): mode 95.51% at 557 tok (0.35/0.40/0.26) | sample 95.90% at 578 tok (0.34/0.38/0.27) | heuristic 96.29% at 600 tok (0.34/0.38/0.29)
+saved runs/phase2_ucf101/splitv_rho0.4_kl_wsonly_s1.pt (1.9 min)

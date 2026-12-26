@@ -1,0 +1,319 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem,xcolor,fancyvrb,titlesec,fancyhdr,amssymb,needspace}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{0A5F54}\definecolor{warn}{HTML}{9A4B00}\definecolor{pale}{HTML}{EAF4F2}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.4em,topsep=2pt,itemsep=2pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}\titlespacing*{\subsection}{0pt}{9pt}{2pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{gray}SPLIT-V on the RTX 5070: test plan}\fancyfoot[R]{\footnotesize\color{gray}\thepage}
+\newcommand{\now}{\textcolor{ink}{\textbf{Runs today}}}
+\newcommand{\code}{\textcolor{warn}{\textbf{Needs code}}}
+\newcommand{\gate}[1]{\par\smallskip\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\textcolor{ink}{Gate.}} #1}}\par\smallskip}
+\newcommand{\bx}{$\square$~}
+\newcommand{\blank}{\textcolor{gray}{\rule{1.2cm}{0.3pt}}}
+\DefineVerbatimEnvironment{sh}{Verbatim}{fontsize=\footnotesize,frame=leftline,framesep=8pt,rulecolor=\color{ink}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+
+{\LARGE\bfseries SPLIT-V on the RTX 5070: test plan}\\[3pt]
+{\color{gray}Gurshaan Gill \quad|\quad December 26, 2026}
+
+\textbf{Goal.} Find out whether SPLIT-V's lead over RLT can grow, holds on a second dataset, and shows up as real speed.
+The best bets are tuning the backbone on SPLIT-V's own token choices and moving to Something-Something~v2 (SSv2). A
+larger policy gets a quick test, but is unlikely to matter much.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYll@{}}
+\toprule
+Stage & Question & Code & Working time \\ \midrule
+0. Port & Does the 5070 reproduce the Mac results? & \now & half a day \\
+1. Clean dev set & Does the chosen recipe win on held-out clips? & \code & 1 day \\
+2. Policy sweep & Is the 0.42M policy too small? & after stage 1 & half a day \\
+3. Backbone tuning & Does adapting to SPLIT-V's tokens widen the lead? & \code & 2--3 days \\
+4. SSv2 & Does it hold where motion matters? & \code & 1--2 weeks \\
+5. Speed & Do fewer tokens mean less time? & partly & 1--2 days \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Short on time?} Do 0, 1, 3 and 4. Stage 5 can run any time after stage 0. All 5070 times in this plan are
+estimates that assume it is 3--6 times faster than the M5 Mac. Replace them with measured times after stage 0.
+
+\section{Where SPLIT-V stands}
+UCF101 split 1, 3,783 test clips, VideoMAE ViT-S. SPLIT-V is the mean of three seeds, at token budgets matched to RLT.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+RLT threshold $\tau$ & 0.8 & 0.6 & 0.4 & 0.2 & 0.1 & 0.05 & 0.025 \\
+RLT tokens (of 1,568) & 372 & 468 & 610 & 838 & 1,029 & 1,190 & 1,326 \\ \midrule
+RLT top-1 (\%) & 91.57 & 93.07 & 94.26 & 95.00 & 95.45 & 95.40 & 95.19 \\
+SPLIT-V top-1 (\%) & 93.22 & 94.14 & 94.58 & 95.12 & 95.41 & 95.37 & 95.36 \\
+Gap (points) & +1.66 & +1.07 & +0.32 & +0.11 & $-$0.04 & $-$0.04 & +0.17 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Average lead over RLT:} +0.46 points, 95\% CI [+0.24, +0.71].
+\item \textbf{Little headroom on UCF101:} all 1,568 tokens score 95.35\%, so above about half the tokens there is almost
+nothing left to gain.
+\item \textbf{Weak spot:} on moving-camera clips SPLIT-V only ties RLT, using 16\% fewer tokens.
+\end{itemize}
+
+\section{Datasets}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+ & UCF101 & SSv2 & HMDB51 (optional) \\ \midrule
+Role & Development and comparison with current results & Main new test: motion-centric actions & Direct test of the
+moving-camera question \\
+Size & 9,537 train, 3,783 test, 101 classes & 168,913 train, 24,777 validation, 174 classes & about 6,800 clips, 51
+classes, 3 splits \\
+Disk & 13 GB (archive + extracted) & 19.4 GB download; allow 45 GB & about 2 GB download \\
+Access & Automatic, or copy \texttt{data/raw/ucf101} & Qualcomm account; research license & Serre Lab, Brown University \\
+Loader & \now & \code & \code \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{UCF101 dev set.} Hold out groups 23, 24 and 25 of the training list: \textbf{1,584 clips covering all 101
+classes}, leaving 7,953 for training. Clips in a group come from the same source video, so always hold out whole groups.
+
+\textbf{SSv2 rules.}
+\begin{itemize}
+\item \textbf{No horizontal flips.} Some labels depend on left versus right. The current loader flips, so this must change.
+\item \textbf{Match the checkpoint's frame sampling.} The clips are short, so stride 4 often runs past the end and the
+current loader falls back to fixed, evenly spaced frames. Training needs random offsets as well.
+\item \textbf{Start from} \texttt{MCG-NJU/videomae-small-finetuned-ssv2} (CC BY-NC 4.0, non-commercial).
+Check its all-token accuracy first. Keep the 6-head fix, because the ViT-S configs may list 16.
+\item \textbf{Tune on held-out training clips.} Use the official validation set only for final numbers.
+\end{itemize}
+
+\textbf{HMDB51.} Use the original release, not the stabilized one, which removes camera motion. Confirm how the
+camera-motion labels are encoded in the download's README before writing the loader.
+
+\section{Stage 0: port and reproduce}
+\now{} \quad Use Linux or WSL2. RTX 50-series cards need PyTorch 2.7 or later built for CUDA 12.8 or later.
+\begin{sh}
+sudo apt install libarchive-tools            # bsdtar, used to unpack UCF101
+conda create -n splitv python=3.12 && conda activate splitv
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+python -c "import torch; print(torch.cuda.get_device_name(), torch.cuda.get_arch_list())"
+\end{sh}
+The list must include \texttt{sm\_120}. Copy \texttt{runs/phase2\_ucf101/} from the Mac (232 MB): the checkpoints are
+not in git. Copy \texttt{data/raw/ucf101/} too, or let it download. Keep a backup of the Mac results.
+\begin{sh}
+python -m splitv.video_vit                   # model checks
+R=runs/phase2_ucf101
+python -m splitv.eval_video --amp --workers 8 --bs 16 --tag cuda_repro \
+  --taus 0.025 0.05 0.1 0.2 0.4 0.6 0.8 --match-rlt --shuffle \
+  --policy $R/vpolicy_rho0.4_f1.pt --perframe vpolicy_rho0.4_f1 \
+  --splitv $R/splitv_rho0.4_{kl,kl_s1,kl_s2}.pt
+\end{sh}
+Then time one training run, to replace the estimates in this plan:
+\begin{sh}
+python -m splitv.train_splitv --rho 0.4 --reward kl --ws-tau 0.2 --ent-coef 0.001 \
+  --amp --workers 8 --name splitv_cuda_test.pt          # about 25 min on the Mac
+\end{sh}
+If the GPU sits idle, raise \texttt{-{}-workers}: video decoding is the likely bottleneck.
+\gate{All tokens score within 0.1 points of 95.35\%, RLT at $\tau=0.4$ within 0.1 of 94.26\%, and the three-seed average
+lead over RLT is close to +0.46. If not, fix the port before training anything else.}
+
+\section{Stage 1: clean dev set}
+\code{} \quad The final recipe (D) appears to have been picked by comparing runs on test clips. This stage repeats that
+choice on clips no model has trained on.
+\begin{enumerate}
+\item Add a \texttt{-{}-holdout} option that removes groups 23--25 from training \emph{and} from cost-knob calibration,
+and evaluates on them. Store it in the backbone checkpoint so later scripts pick it up.
+\item Train a new backbone in a new folder, such as \texttt{runs/ucf101\_dev} (88 min on the Mac, est.\ 15--30 min). The
+old backbone has already seen the held-out clips.
+\item Retrain per-frame SPLIT, then recipes A, B and D (est.\ 4--8 min each):
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Recipe & \texttt{-{}-reward} & \texttt{-{}-ws-tau} & \texttt{-{}-ent-coef} & Dev gap to RLT \\ \midrule
+A & ce & 0.1 & 0.01 & \blank \\
+B & ce & 0.1 & 0.001 & \blank \\
+D (current) & kl & 0.2 & 0.001 & \blank \\
+\bottomrule
+\end{tabular}
+\end{center}
+\gate{D still wins. If another recipe wins, use that one from here on.}
+
+\section{Stage 2: is the policy too small?}
+\textcolor{warn}{\textbf{After stage 1}} \quad The flags already exist. Run three seeds of each on the dev backbone.
+\begin{sh}
+B="--out runs/ucf101_dev --rho 0.4 --reward kl --ws-tau 0.2 --ent-coef 0.001 --amp --workers 8"
+for s in 0 1 2; do
+  python -m splitv.train_splitv $B --seed $s                 --name base_s$s.pt
+  python -m splitv.train_splitv $B --seed $s --width 256     --name wide_s$s.pt
+  python -m splitv.train_splitv $B --seed $s --feat-blocks 4 --name feat4_s$s.pt
+  python -m splitv.train_splitv $B --seed $s --rollouts 8    --name roll8_s$s.pt
+done
+\end{sh}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYlll@{}}
+\toprule
+Run & What it tests & Extra compute at test time & Dev gap to RLT & Seeds ahead of base \\ \midrule
+base & Current 0.42M policy & none & \blank & -- \\
+wide & Policy size (roughly 1.5M parameters) & small & \blank & \blank{} / 3 \\
+feat4 & Better inputs from deeper layers & about 4.2 GFLOPs & \blank & \blank{} / 3 \\
+roll8 & Stronger training signal & none & \blank & \blank{} / 3 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\gate{Keep a change only if it gains at least 0.3 points at equal \emph{compute} and all three seeds improve. The dev set
+is too small to trust less than that. If nothing passes, keep the 0.42M policy and report that it is large enough.}
+
+\section{Stage 3: tune the backbone on each method's tokens}
+\code{} \quad \textbf{The main accuracy bet.} So far the backbone has only trained on random token patterns, not the ones
+SPLIT-V actually produces.
+\begin{enumerate}
+\item Extend \texttt{-{}-masks} with \texttt{splitv} and \texttt{perframe}. Draw a random budget per batch for every
+method; \texttt{-{}-masks rlt} currently uses a single $\tau$.
+\item From the stage 1 backbone, tune four copies for the same number of steps. Freeze the patch embedding and first
+block, so the existing policy's inputs stay the same.
+\item Retrain SPLIT-V's policy and per-frame SPLIT's policy on their own tuned backbones. Add a \texttt{-{}-teacher}
+option so the KL target still comes from the stage 1 backbone.
+\item Compare each method on its own tuned backbone.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Backbone tuned on & Why & Method's dev top-1 & SPLIT-V's lead \\ \midrule
+SPLIT-V tokens & The improvement being tested & \blank & -- \\
+RLT tokens & Fair baseline & \blank & \blank \\
+Per-frame SPLIT tokens & Fair baseline & \blank & \blank \\
+Random tokens & SPLIT-V with only extra training & \blank & \blank \\
+\bottomrule
+\end{tabular}
+\end{center}
+\gate{SPLIT-V's lead over equally tuned RLT grows by at least 0.3 points in all three seeds. If both improve equally, the
+backbone got better but the method did not.}
+
+\textbf{Then finalize UCF101.} Freeze the recipe, retrain on all 9,537 training clips and run the test set \emph{once}.
+The test set also informed earlier choices, so treat SSv2 as the cleaner confirmation.
+
+\section{Stage 4: Something-Something v2}
+\code{} \quad Needs a loader and 174 classes: \texttt{train\_video.py} hardcodes 101, and the GFLOPs formula defaults to it.
+\begin{enumerate}
+\item \textbf{Check:} measure the checkpoint's all-token accuracy with one view on the held-out clips.
+\item \textbf{Pilot:} 20\% of the training clips, one seed. Est.\ 1--2 h for the backbone and 15--30 min per policy.
+\item \textbf{Full run:} three seeds. Est.\ 4--9 h per backbone and 1.2--2.5 h per policy.
+\item \textbf{Analysis:} repeat the token-matched comparison, the no-reuse ablation and the camera-motion split.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+SSv2 validation top-1 (\%) & 25\% tokens & 40\% & 60\% & 80\% & all \\ \midrule
+All tokens & -- & -- & -- & -- & \blank \\
+RLT & \blank & \blank & \blank & \blank & -- \\
+Per-frame SPLIT & \blank & \blank & \blank & \blank & -- \\
+SPLIT-V (3 seeds) & \blank & \blank & \blank & \blank & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\gate{SPLIT-V's average lead over RLT has a 95\% CI above zero. If it ties or loses, try the camera-following idea in
+section~\ref{sec:next} before scaling anything up.}
+
+\section{Stage 5: speed benchmark}
+\subsection{First measurement}
+\now{} \quad This overwrites \texttt{timing\_breakdown.json}, so save the Mac copy first.
+\begin{sh}
+cp runs/phase2_ucf101/timing_breakdown.json runs/phase2_ucf101/timing_breakdown_m5.json
+python -m splitv.time_breakdown --amp --limit 512 --bs 8 --workers 8
+\end{sh}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{M5 Mac (ms per clip)} & \multicolumn{2}{c}{RTX 5070 (ms per clip)} \\
+Method & Tokens (padded) & selection & total & selection & total \\ \midrule
+All tokens & 1,568 (1,568) & 0.03 & 14.49 & \blank & \blank \\
+RLT $\tau=0.4$ & 598 (984) & 0.27 & 9.84 & \blank & \blank \\
+SPLIT-V, same budget & 592 (750) & 1.80 & 9.30 & \blank & \blank \\
+RLT $\tau=0.8$ & 362 (600) & 0.26 & 6.61 & \blank & \blank \\
+SPLIT-V, same budget & 362 (449) & 1.70 & 6.90 & \blank & \blank \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Without padding}
+\code{} \quad Today every clip in a batch is padded to the longest one. Add variable-length attention, check that its
+outputs match the padded version, then time both methods again. RLT benefits too, and SPLIT-V loses its smaller-padding
+advantage, so \textbf{SPLIT-V may be slower than RLT at equal tokens}. The comparison that matters is accuracy at equal time.
+
+\subsection{Benchmark rules}
+\begin{itemize}
+\item Close other GPU programs, plug a laptop in, and record the GPU model, driver, PyTorch version and power limit.
+\item Discard warm-up batches. Run three times and report the median and range.
+\item Test batch sizes 1, 8 and 32, with bf16 for every method. Leave out video decoding, but include selection.
+\item Report top-1, mean tokens, GFLOPs with selection, ms per clip, clips per second and peak GPU memory.
+\item Give the main result as accuracy against ms per clip.
+\end{itemize}
+
+\subsection{Memory limits}
+The desktop 5070 has 12 GB; laptop versions have 8 or 12 GB. If training runs out of memory, halve \texttt{-{}-bs}. For
+backbone training, also double \texttt{-{}-accum} and leave checkpointing on (the default).
+
+\section{Further ideas}\label{sec:next}
+Try these only after stage 4.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Idea & Why it could help & Risk \\ \midrule
+Camera-following reuse & A reused token keeps its old position after a pan. Moving its position embedding with the camera
+targets the weak spot directly. & Needs a new backbone. Motion compensation in the reuse test alone gave no gain. \\
+32- or 64-frame clips & More repeated content, and policy memory may start to matter. & All-token attention may not fit
+in 12 GB. \\
+ViT-B backbone & Shows the method works beyond one size; selection becomes a smaller share of the cost. & Helps every
+method, so the lead may not grow. \\
+Lighter policy & Selection is 25\% of SPLIT-V's time at 23\% of the tokens on the Mac. & May lose accuracy. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\needspace{12\baselineskip}
+\section{Code to write first}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+Change & Files & For stage \\ \midrule
+\bx \texttt{-{}-holdout} for training, calibration and evaluation & \texttt{video\_data}, \texttt{train\_video},
+\texttt{train\_video\_policy}, \texttt{train\_splitv}, \texttt{eval\_video} & 1 \\
+\bx \texttt{-{}-masks splitv / perframe}, random budgets, frozen first block & \texttt{train\_video} & 3 \\
+\bx \texttt{-{}-teacher} for the KL target & \texttt{train\_splitv} & 3 \\
+\bx SSv2 loader, no flips, 174 classes & \texttt{video\_data}, \texttt{train\_video}, \texttt{video\_vit}, and every
+script that loads clips & 4 \\
+\bx Variable-length attention & \texttt{video\_vit}, \texttt{time\_breakdown} & 5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The first three can be written and smoke-tested on the Mac with \texttt{-{}-limit 256}.
+
+\needspace{9\baselineskip}
+\section{Rules for every experiment}
+\begin{itemize}
+\item Make choices on held-out training clips. Use the test set once, at the end.
+\item Match budgets on training clips, never on test clips.
+\item Use three seeds for any claim, and report 95\% paired bootstrap CIs and each seed's gap.
+\item Give RLT and per-frame SPLIT the same tuning as SPLIT-V.
+\item Record the command, git commit, seed and run time, and keep failed runs too.
+\end{itemize}
+
+\section*{Sources}
+{\footnotesize
+Current results: the project README, \texttt{eval\_phase4\_seeds.json} and \texttt{timing\_breakdown.json}.\\
+SSv2: \url{https://www.qualcomm.com/developer/software/something-something-v-2-dataset}\\
+SSv2 checkpoint: \url{https://huggingface.co/MCG-NJU/videomae-small-finetuned-ssv2}\\
+HMDB51: \url{https://serre.lab.brown.edu/hmdb51.html}\\
+PyTorch on RTX 50-series (forum reports): \url{https://discuss.pytorch.org/t/pytorch-support-for-sm120/216099}\\
+Laptop 5070 memory: \url{https://www.guru3d.com/story/nvidia-adds-12gb-geforce-rtx-5070-laptop-gpu-option/}\par}
+\end{document}

@@ -1,0 +1,52 @@
+backbone runs/phase2_ucf101/backbone.pt (masks=random, pool=coverage), 3783 test clips
+  320 clips: full 0.9531 rlt0.1 0.9656
+  640 clips: full 0.9734 rlt0.1 0.9812
+  960 clips: full 0.9354 rlt0.1 0.9375
+  1280 clips: full 0.9406 rlt0.1 0.9422
+  1600 clips: full 0.9394 rlt0.1 0.9406
+  1920 clips: full 0.9453 rlt0.1 0.9458
+  2240 clips: full 0.9446 rlt0.1 0.9455
+  2560 clips: full 0.9512 rlt0.1 0.9520
+  2880 clips: full 0.9528 rlt0.1 0.9535
+  3200 clips: full 0.9503 rlt0.1 0.9513
+  3520 clips: full 0.9528 rlt0.1 0.9534
+
+UCF101 split 1 test, 3783 clips, 1 clip x 1 crop (25.5 min)
+setting                      acc%  tokens     ±   min   max  frac GFLOPs clip/s  drop/coarse/split  fine-dropped
+uniform_fine                95.35    1568     0  1568  1568  1.00  114.8     36  0.00/0.00/1.00  0.00
+uniform_coarse              90.91     392     0   392   392  0.25   22.4    129  0.00/1.00/0.00  0.00
+random_split@k6             93.02     536     0   536   536  0.34   30.9    111  0.00/0.88/0.12  0.00
+entropy_split@k6            93.34     536     0   536   536  0.34   30.9     97  0.00/0.88/0.12  0.00
+random_split@k12            93.66     680     0   680   680  0.43   40.3     95  0.00/0.76/0.24  0.00
+entropy_split@k12           94.71     680     0   680   680  0.43   40.3     83  0.00/0.76/0.24  0.00
+random_split@k18            94.48     824     0   824   824  0.53   50.4     80  0.00/0.63/0.37  0.00
+entropy_split@k18           94.71     824     0   824   824  0.53   50.4     71  0.00/0.63/0.37  0.00
+random_split@k24            94.42     968     0   968   968  0.62   61.3     67  0.00/0.51/0.49  0.00
+entropy_split@k24           94.98     968     0   968   968  0.62   61.3     61  0.00/0.51/0.49  0.00
+random_split@k30            95.32    1112     0  1112  1112  0.71   72.9     59  0.00/0.39/0.61  0.00
+entropy_split@k30           95.35    1112     0  1112  1112  0.71   72.9     54  0.00/0.39/0.61  0.00
+random_split@k36            95.43    1256     0  1256  1256  0.80   85.3     52  0.00/0.27/0.73  0.00
+entropy_split@k36           95.16    1256     0  1256  1256  0.80   85.3     48  0.00/0.27/0.73  0.00
+random_split@k42            95.19    1400     0  1400  1400  0.89   98.5     46  0.00/0.14/0.86  0.00
+entropy_split@k42           95.16    1400     0  1400  1400  0.89   98.5     43  0.00/0.14/0.86  0.00
+rlt@tau0.025                95.19    1326   257   280  1568  0.85   92.8     39  0.07/0.00/0.93  0.09
+random_drop@tau0.025        95.08    1326   257   280  1568  0.85   92.8     40  0.02/0.00/0.98  0.14
+rlt@tau0.05                 95.40    1190   322   245  1568  0.76   81.4     41  0.14/0.00/0.86  0.12
+random_drop@tau0.05         94.85    1190   322   245  1568  0.76   81.4     42  0.04/0.00/0.96  0.21
+rlt@tau0.1                  95.45    1029   353   215  1568  0.66   68.4     44  0.22/0.00/0.78  0.15
+random_drop@tau0.1          94.66    1029   353   215  1568  0.66   68.4     45  0.09/0.00/0.91  0.28
+rlt@tau0.2                  95.00     838   340   197  1568  0.53   53.5     50  0.33/0.00/0.67  0.20
+random_drop@tau0.2          94.00     838   340   197  1568  0.53   53.5     51  0.17/0.00/0.83  0.36
+rlt@tau0.4                  94.26     610   285   196  1540  0.39   37.2     63  0.47/0.00/0.53  0.26
+random_drop@tau0.4          93.44     610   285   196  1540  0.39   37.2     64  0.31/0.00/0.69  0.44
+
+paired bootstrap over clips (points, 95% CI):
+  rlt@tau0.025_vs_random_drop@tau0.025               +0.11 [-0.13, +0.37]  tie (CI spans 0)
+  rlt@tau0.05_vs_random_drop@tau0.05                 +0.56 [+0.19, +0.95]  BETTER
+  rlt@tau0.1_vs_random_drop@tau0.1                   +0.79 [+0.37, +1.24]  BETTER
+  rlt@tau0.2_vs_random_drop@tau0.2                   +1.00 [+0.50, +1.51]  BETTER
+  rlt@tau0.4_vs_random_drop@tau0.4                   +0.82 [+0.29, +1.32]  BETTER
+  entropy_split_vs_random_split_mean_k               +0.27 [-0.01, +0.56]  tie (CI spans 0)
+
+backbone throughput at fixed token counts (no padding): 392: 153 clips/s  536: 110 clips/s  680: 97 clips/s  968: 69 clips/s  1256: 53 clips/s  1568: 40 clips/s
+saved runs/phase2_ucf101/eval_baselines.json, .png and per-clip .npz

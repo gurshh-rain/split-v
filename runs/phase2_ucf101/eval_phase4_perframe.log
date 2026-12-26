@@ -1,0 +1,284 @@
+backbone runs/phase2_ucf101/backbone.pt (masks=random, pool=coverage), 3783 test clips
+  SPLIT-V splitv_rho0.4_kl (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.328 of the tokens on 512 training clips; calibrated mu 0.3418: -0.016, 0.4337: -0.131, 0.5255: -0.319, 0.6173: -0.525, 0.7092: -0.661, 0.801: -0.773, 0.8929: -0.867
+  SPLIT-V splitv_rho0.4_kl_s1 (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.313 of the tokens on 512 training clips; calibrated mu 0.3418: -0.054, 0.4337: -0.154, 0.5255: -0.224, 0.6173: -0.347, 0.7092: -0.580, 0.801: -0.711, 0.8929: -0.807
+  SPLIT-V splitv_rho0.4_kl_s2 (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.521 of the tokens on 512 training clips; calibrated mu 0.3418: +0.199, 0.4337: +0.065, 0.5255: -0.003, 0.6173: -0.056, 0.7092: -0.123, 0.801: -0.256, 0.8929: -0.562
+  SPLIT-V splitv_rho0.4_kl_scratch (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.303 of the tokens on 512 training clips; calibrated mu 0.3418: -0.065, 0.4337: -0.337, 0.5255: -0.721, 0.6173: -0.931, 0.7092: -1.035, 0.801: -1.088, 0.8929: -1.125
+  SPLIT-V splitv_rho0.4_kl_scratch_s1 (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.272 of the tokens on 512 training clips; calibrated mu 0.3418: -0.218, 0.4337: -0.368, 0.5255: -0.458, 0.6173: -0.519, 0.7092: -0.566, 0.801: -0.604, 0.8929: -0.634
+  SPLIT-V splitv_rho0.4_kl_scratch_s2 (trained at rho 0.4): selection 1.71 GFLOPs per clip; mode uses 0.363 of the tokens on 512 training clips; calibrated mu 0.3418: +0.124, 0.4337: -0.264, 0.5255: -0.407, 0.6173: -0.487, 0.7092: -0.565, 0.801: -0.644, 0.8929: -0.700
+reusing 54 settings from eval_phase3.json
+  160 clips: full 0.9500 rlt0.1 nan (2.0 min)
+  320 clips: full 0.9531 rlt0.1 nan (4.1 min)
+  480 clips: full 0.9688 rlt0.1 nan (6.2 min)
+  640 clips: full 0.9734 rlt0.1 nan (8.1 min)
+  800 clips: full 0.9563 rlt0.1 nan (10.0 min)
+  960 clips: full 0.9354 rlt0.1 nan (11.9 min)
+  1120 clips: full 0.9393 rlt0.1 nan (13.8 min)
+  1280 clips: full 0.9406 rlt0.1 nan (15.8 min)
+  1440 clips: full 0.9326 rlt0.1 nan (17.7 min)
+  1600 clips: full 0.9394 rlt0.1 nan (19.7 min)
+  1760 clips: full 0.9426 rlt0.1 nan (21.6 min)
+  1920 clips: full 0.9453 rlt0.1 nan (23.6 min)
+  2080 clips: full 0.9428 rlt0.1 nan (25.4 min)
+  2240 clips: full 0.9446 rlt0.1 nan (27.2 min)
+  2400 clips: full 0.9483 rlt0.1 nan (28.9 min)
+  2560 clips: full 0.9512 rlt0.1 nan (30.7 min)
+  2720 clips: full 0.9518 rlt0.1 nan (32.6 min)
+  2880 clips: full 0.9528 rlt0.1 nan (34.4 min)
+  3040 clips: full 0.9507 rlt0.1 nan (36.2 min)
+  3200 clips: full 0.9503 rlt0.1 nan (38.0 min)
+  3360 clips: full 0.9512 rlt0.1 nan (39.9 min)
+  3520 clips: full 0.9528 rlt0.1 nan (41.7 min)
+  3680 clips: full 0.9527 rlt0.1 nan (43.5 min)
+uniform_fine agrees with eval_phase3 on 100.00% of clips
+
+UCF101 split 1 test, 3783 clips, 1 clip x 1 crop (44.7 min)
+setting                          acc%  tokens     ±   min   max  frac GFLOPs clip/s  drop/coarse/split  fine-dropped
+uniform_fine                    95.35    1568     0  1568  1568  1.00  114.8     66  0.00/0.00/1.00  0.00
+uniform_coarse                  90.91     392     0   392   392  0.25   22.4    129  0.00/1.00/0.00  0.00
+random_split@k6                 93.02     536     0   536   536  0.34   30.9    111  0.00/0.88/0.12  0.00
+entropy_split@k6                93.34     536     0   536   536  0.34   30.9     97  0.00/0.88/0.12  0.00
+random_split@k12                93.66     680     0   680   680  0.43   40.3     95  0.00/0.76/0.24  0.00
+entropy_split@k12               94.71     680     0   680   680  0.43   40.3     83  0.00/0.76/0.24  0.00
+random_split@k18                94.48     824     0   824   824  0.53   50.4     80  0.00/0.63/0.37  0.00
+entropy_split@k18               94.71     824     0   824   824  0.53   50.4     71  0.00/0.63/0.37  0.00
+random_split@k24                94.42     968     0   968   968  0.62   61.3     67  0.00/0.51/0.49  0.00
+entropy_split@k24               94.98     968     0   968   968  0.62   61.3     61  0.00/0.51/0.49  0.00
+random_split@k30                95.32    1112     0  1112  1112  0.71   72.9     59  0.00/0.39/0.61  0.00
+entropy_split@k30               95.35    1112     0  1112  1112  0.71   72.9     54  0.00/0.39/0.61  0.00
+random_split@k36                95.43    1256     0  1256  1256  0.80   85.3     52  0.00/0.27/0.73  0.00
+entropy_split@k36               95.16    1256     0  1256  1256  0.80   85.3     48  0.00/0.27/0.73  0.00
+random_split@k42                95.19    1400     0  1400  1400  0.89   98.5     46  0.00/0.14/0.86  0.00
+entropy_split@k42               95.16    1400     0  1400  1400  0.89   98.5     43  0.00/0.14/0.86  0.00
+rlt@tau0.025                    95.19    1326   257   280  1568  0.85   92.8     39  0.07/0.00/0.93  0.09
+random_drop@tau0.025            95.08    1326   257   280  1568  0.85   92.8     40  0.02/0.00/0.98  0.14
+rlt@tau0.05                     95.40    1190   322   245  1568  0.76   81.4     41  0.14/0.00/0.86  0.12
+random_drop@tau0.05             94.85    1190   322   245  1568  0.76   81.4     42  0.04/0.00/0.96  0.21
+rlt@tau0.1                      95.45    1029   353   215  1568  0.66   68.4     44  0.22/0.00/0.78  0.15
+random_drop@tau0.1              94.66    1029   353   215  1568  0.66   68.4     45  0.09/0.00/0.91  0.28
+rlt@tau0.2                      95.00     838   340   197  1568  0.53   53.5     50  0.33/0.00/0.67  0.20
+random_drop@tau0.2              94.00     838   340   197  1568  0.53   53.5     51  0.17/0.00/0.83  0.36
+rlt@tau0.4                      94.26     610   285   196  1540  0.39   37.2     63  0.47/0.00/0.53  0.26
+random_drop@tau0.4              93.44     610   285   196  1540  0.39   37.2     64  0.31/0.00/0.69  0.44
+vpolicy_rho0.4_f1@k6            93.87     536     0   536   536  0.34   33.0    156  0.00/0.88/0.12  0.00
+vpolicy_ws_rho0.4_f1@k6         93.07     536     0   536   536  0.34   33.0    156  0.00/0.88/0.12  0.00
+vpolicy_rho0.4_f1@k12           94.45     680     0   680   680  0.43   42.3    134  0.00/0.76/0.24  0.00
+vpolicy_ws_rho0.4_f1@k12        93.97     680     0   680   680  0.43   42.3    135  0.00/0.76/0.24  0.00
+vpolicy_rho0.4_f1@k18           94.71     824     0   824   824  0.53   52.4    118  0.00/0.63/0.37  0.00
+vpolicy_ws_rho0.4_f1@k18        94.58     824     0   824   824  0.53   52.4    118  0.00/0.63/0.37  0.00
+vpolicy_rho0.4_f1@k24           94.74     968     0   968   968  0.62   63.3    103  0.00/0.51/0.49  0.00
+vpolicy_ws_rho0.4_f1@k24        94.63     968     0   968   968  0.62   63.3    103  0.00/0.51/0.49  0.00
+vpolicy_rho0.4_f1@k30           95.06    1112     0  1112  1112  0.71   74.9     91  0.00/0.39/0.61  0.00
+vpolicy_ws_rho0.4_f1@k30        95.29    1112     0  1112  1112  0.71   74.9     91  0.00/0.39/0.61  0.00
+vpolicy_rho0.4_f1@k36           95.29    1256     0  1256  1256  0.80   87.3     82  0.00/0.27/0.73  0.00
+vpolicy_ws_rho0.4_f1@k36        95.19    1256     0  1256  1256  0.80   87.3     82  0.00/0.27/0.73  0.00
+vpolicy_rho0.4_f1@k42           95.37    1400     0  1400  1400  0.89  100.5     74  0.00/0.14/0.86  0.00
+vpolicy_ws_rho0.4_f1@k42        95.16    1400     0  1400  1400  0.89  100.5     74  0.00/0.14/0.86  0.00
+entropy_split_clip@k6           93.23     536     0   536   536  0.34   30.9    142  0.00/0.88/0.12  0.00
+vpolicy_rho0.4_f1_clip@k6       94.03     536     0   536   536  0.34   33.0    159  0.00/0.88/0.12  0.00
+entropy_split_clip@k12          94.45     680     0   680   680  0.43   40.3    124  0.00/0.76/0.24  0.00
+vpolicy_rho0.4_f1_clip@k12      94.45     680     0   680   680  0.43   42.3    136  0.00/0.76/0.24  0.00
+entropy_split_clip@k18          94.79     824     0   824   824  0.53   50.4    110  0.00/0.63/0.37  0.00
+vpolicy_rho0.4_f1_clip@k18      94.71     824     0   824   824  0.53   52.4    118  0.00/0.63/0.37  0.00
+entropy_split_clip@k24          95.19     968     0   968   968  0.62   61.3     96  0.00/0.51/0.49  0.00
+vpolicy_rho0.4_f1_clip@k24      94.74     968     0   968   968  0.62   63.3    103  0.00/0.51/0.49  0.00
+entropy_split_clip@k30          95.45    1112     0  1112  1112  0.71   72.9     86  0.00/0.39/0.61  0.00
+vpolicy_rho0.4_f1_clip@k30      95.24    1112     0  1112  1112  0.71   74.9     91  0.00/0.39/0.61  0.00
+entropy_split_clip@k36          95.08    1256     0  1256  1256  0.80   85.3     77  0.00/0.27/0.73  0.00
+vpolicy_rho0.4_f1_clip@k36      95.45    1256     0  1256  1256  0.80   87.3     82  0.00/0.27/0.73  0.00
+entropy_split_clip@k42          95.16    1400     0  1400  1400  0.89   98.5     71  0.00/0.14/0.86  0.00
+vpolicy_rho0.4_f1_clip@k42      95.48    1400     0  1400  1400  0.89  100.5     74  0.00/0.14/0.86  0.00
+vpolicy_rho0.4_f1_native        90.91     392     2   392   449  0.25   24.4    185  0.00/1.00/0.00  0.00
+splitv_rho0.4_kl_mode           94.32     531   112   128   841  0.34   32.6    114  0.60/0.08/0.32  0.00
+splitv_rho0.4_kl@r0.3418        94.42     553   119   133   864  0.35   34.0    112  0.60/0.07/0.34  0.00
+splitv_rho0.4_kl@r0.4337        95.00     700   148   232  1061  0.45   43.7     97  0.54/0.02/0.44  0.00
+splitv_rho0.4_kl@r0.5255        95.43     847   180   268  1252  0.54   54.4     85  0.46/0.00/0.54  0.00
+splitv_rho0.4_kl@r0.6173        95.48     992   199   344  1420  0.63   65.6     76  0.37/0.00/0.63  0.00
+splitv_rho0.4_kl@r0.7092        95.40    1133   193   448  1524  0.72   77.1     69  0.28/0.00/0.72  0.00
+splitv_rho0.4_kl@r0.801         95.27    1268   167   620  1556  0.81   88.6     64  0.19/0.00/0.81  0.00
+splitv_rho0.4_kl@r0.8929        95.27    1405   105   960  1568  0.90  100.8     60  0.10/0.00/0.90  0.00
+splitv_rho0.4_kl_s1_mode        94.55     507   120   209   908  0.32   31.1    118  0.46/0.29/0.25  0.00
+splitv_rho0.4_kl_s1@r0.3418     94.50     552   127   216   977  0.35   34.0    113  0.45/0.26/0.29  0.00
+splitv_rho0.4_kl_s1@r0.4337     94.53     698   148   244  1240  0.45   43.6     98  0.42/0.17/0.40  0.00
+splitv_rho0.4_kl_s1@r0.5255     95.22     847   190   252  1413  0.54   54.5     84  0.40/0.08/0.52  0.00
+splitv_rho0.4_kl_s1@r0.6173     95.40     997   246   280  1504  0.64   66.4     74  0.36/0.01/0.63  0.00
+splitv_rho0.4_kl_s1@r0.7092     95.29    1141   251   352  1568  0.73   78.2     67  0.27/0.00/0.73  0.00
+splitv_rho0.4_kl_s1@r0.801      95.32    1277   183   636  1568  0.81   89.5     63  0.19/0.00/0.81  0.00
+splitv_rho0.4_kl_s1@r0.8929     95.35    1406   105  1036  1568  0.90  101.0     60  0.10/0.00/0.90  0.00
+splitv_rho0.4_kl_s2_mode        95.14     822   134   400  1276  0.52   52.3     86  0.41/0.08/0.50  0.00
+splitv_rho0.4_kl_s2@r0.3418     94.61     541   107   173   990  0.34   33.2    113  0.57/0.12/0.32  0.00
+splitv_rho0.4_kl_s2@r0.4337     94.58     684   127   245  1217  0.44   42.6     98  0.48/0.11/0.41  0.00
+splitv_rho0.4_kl_s2@r0.5255     95.06     827   134   408  1365  0.53   52.7     86  0.41/0.08/0.51  0.00
+splitv_rho0.4_kl_s2@r0.6173     95.19     971   136   508  1435  0.62   63.6     77  0.35/0.04/0.61  0.00
+splitv_rho0.4_kl_s2@r0.7092     95.32    1121   129   588  1492  0.72   75.7     70  0.28/0.01/0.71  0.00
+splitv_rho0.4_kl_s2@r0.801      95.43    1264   111   780  1544  0.81   88.0     65  0.19/0.00/0.81  0.00
+splitv_rho0.4_kl_s2@r0.8929     95.43    1407    71  1036  1560  0.90  100.9     61  0.10/0.00/0.90  0.00
+splitv_rho0.4_kl_scratch_mode   94.08     485    67   196   682  0.31   29.6    124  0.58/0.14/0.27  0.00
+splitv_rho0.4_kl_scratch@r0.3418  94.37     546    65   273   736  0.35   33.4    118  0.59/0.08/0.33  0.00
+splitv_rho0.4_kl_scratch@r0.4337  95.03     693    76   356   920  0.44   43.0    103  0.56/0.00/0.44  0.00
+splitv_rho0.4_kl_scratch@r0.5255  95.27     838    91   448  1064  0.53   53.3     91  0.47/0.00/0.53  0.00
+splitv_rho0.4_kl_scratch@r0.6173  95.22     977    93   600  1220  0.62   63.8     81  0.38/0.00/0.62  0.00
+splitv_rho0.4_kl_scratch@r0.7092  95.29    1116    78   852  1344  0.71   75.1     74  0.29/0.00/0.71  0.00
+splitv_rho0.4_kl_scratch@r0.801  95.27    1257    60  1072  1452  0.80   87.2     68  0.20/0.00/0.80  0.00
+splitv_rho0.4_kl_scratch@r0.8929  95.37    1401    54  1184  1560  0.89  100.3     62  0.11/0.00/0.89  0.00
+splitv_rho0.4_kl_scratch_s1_mode  93.44     432    62   237   653  0.28   26.4    132  0.72/0.01/0.27  0.00
+splitv_rho0.4_kl_scratch_s1@r0.3418  94.53     545    77   304   812  0.35   33.3    118  0.65/0.00/0.35  0.00
+splitv_rho0.4_kl_scratch_s1@r0.4337  95.08     690    95   420  1008  0.44   42.9    102  0.56/0.00/0.44  0.00
+splitv_rho0.4_kl_scratch_s1@r0.5255  95.06     834   111   500  1204  0.53   53.1     90  0.47/0.00/0.53  0.00
+splitv_rho0.4_kl_scratch_s1@r0.6173  95.32     979   125   584  1404  0.62   64.1     79  0.38/0.00/0.62  0.00
+splitv_rho0.4_kl_scratch_s1@r0.7092  95.27    1122   130   752  1536  0.72   75.7     71  0.28/0.00/0.72  0.00
+splitv_rho0.4_kl_scratch_s1@r0.801  95.14    1262   122   924  1568  0.81   87.8     65  0.19/0.00/0.81  0.00
+splitv_rho0.4_kl_scratch_s1@r0.8929  95.32    1402    96  1032  1568  0.89  100.5     60  0.11/0.00/0.89  0.00
+splitv_rho0.4_kl_scratch_s2_mode  94.29     578    95   304   861  0.37   35.5    113  0.61/0.02/0.36  0.00
+splitv_rho0.4_kl_scratch_s2@r0.3418  94.24     545    90   280   801  0.35   33.4    117  0.63/0.03/0.34  0.00
+splitv_rho0.4_kl_scratch_s2@r0.4337  94.69     691   111   335   997  0.44   43.0    101  0.54/0.02/0.44  0.00
+splitv_rho0.4_kl_scratch_s2@r0.5255  95.16     836   111   417  1131  0.53   53.2     90  0.34/0.16/0.49  0.00
+splitv_rho0.4_kl_scratch_s2@r0.6173  95.51     976   100   655  1261  0.62   63.8     81  0.10/0.36/0.53  0.00
+splitv_rho0.4_kl_scratch_s2@r0.7092  95.45    1117   101   737  1366  0.71   75.2     73  0.00/0.38/0.62  0.00
+splitv_rho0.4_kl_scratch_s2@r0.801  95.35    1258    97   884  1484  0.80   87.4     66  0.00/0.26/0.74  0.00
+splitv_rho0.4_kl_scratch_s2@r0.8929  95.43    1401    61  1157  1550  0.89  100.3     62  0.00/0.14/0.86  0.00
+rlt_entropy_k12@tau0.1          94.45     555   130   104   680  0.35   32.4    119  0.22/0.53/0.24  0.09
+rlt_entropy_k12@tau0.2          93.81     485   148    86   680  0.31   28.2    124  0.33/0.44/0.24  0.15
+rlt_entropy_k12@tau0.4          92.99     378   152    85   680  0.24   22.0    135  0.47/0.31/0.22  0.25
+rlt_entropy_k24@tau0.1          94.85     765   208   140   968  0.49   46.9     95  0.22/0.32/0.46  0.11
+rlt_entropy_k24@tau0.2          94.74     652   229   122   968  0.42   39.4    100  0.33/0.24/0.43  0.18
+rlt_entropy_k24@tau0.4          93.44     488   220   121   967  0.31   28.9    114  0.47/0.15/0.37  0.27
+rlt_entropy_k36@tau0.1          95.19     924   290   176  1256  0.59   59.4     79  0.22/0.13/0.64  0.14
+rlt_entropy_k36@tau0.2          94.87     766   300   158  1256  0.49   47.9     86  0.33/0.09/0.58  0.20
+rlt_entropy_k36@tau0.4          93.97     560   266   157  1252  0.36   33.8    102  0.47/0.05/0.47  0.27
+rlt_cosine_tau0.1@r0.3418       93.97     530    25   244   535  0.34   30.6    148  0.22/0.58/0.19  0.00
+rlt_cosine_tau0.1@r0.4337       94.55     665    54   244   680  0.42   39.3    127  0.22/0.47/0.31  0.00
+rlt_cosine_tau0.1@r0.5255       94.87     790    92   244   823  0.50   48.1    111  0.22/0.36/0.41  0.00
+rlt_cosine_tau0.1@r0.6173       95.40     905   137   244   967  0.58   56.7     97  0.22/0.27/0.51  0.00
+rlt_cosine_tau0.1@r0.7092       95.37    1009   189   244  1112  0.64   65.2     87  0.22/0.18/0.60  0.00
+rlt_cosine_tau0.1@r0.801        95.40    1098   241   244  1255  0.70   72.8     79  0.22/0.10/0.67  0.00
+rlt_cosine_tau0.1@r0.8929       95.35    1171   292   244  1400  0.75   79.4     72  0.22/0.04/0.74  0.00
+rlt_cosine_tau0.2@r0.3418       94.63     522    44   200   535  0.33   30.1    148  0.33/0.45/0.22  0.00
+rlt_cosine_tau0.2@r0.4337       94.98     647    84   200   680  0.41   38.2    128  0.33/0.35/0.33  0.00
+rlt_cosine_tau0.2@r0.5255       95.11     756   133   200   823  0.48   45.8    112  0.33/0.25/0.42  0.00
+rlt_cosine_tau0.2@r0.6173       95.27     851   186   200   967  0.54   53.0     98  0.33/0.17/0.50  0.00
+rlt_cosine_tau0.2@r0.7092       95.27     931   240   200  1112  0.59   59.4     89  0.33/0.10/0.57  0.00
+rlt_cosine_tau0.2@r0.801        95.40     993   291   200  1255  0.63   64.8     81  0.33/0.05/0.62  0.00
+rlt_cosine_tau0.2@r0.8929       95.45    1034   332   200  1400  0.66   68.6     76  0.33/0.02/0.66  0.00
+
+paired bootstrap over clips (points, 95% CI):
+  splitv_rho0.4_kl_vs_splitv_rho0.4_kl_s1_mean_r           +0.09 [-0.06, +0.26]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_splitv_rho0.4_kl_s2_mean_r           +0.09 [-0.10, +0.29]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_splitv_rho0.4_kl_scratch_mean_r      +0.06 [-0.15, +0.27]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_splitv_rho0.4_kl_scratch_s1_mean_r   +0.08 [-0.11, +0.28]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_splitv_rho0.4_kl_scratch_s2_mean_r   +0.06 [-0.13, +0.26]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1_vs_splitv_rho0.4_kl_s2_mean_r        +0.00 [-0.19, +0.19]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1_vs_splitv_rho0.4_kl_scratch_mean_r   -0.03 [-0.23, +0.16]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1_vs_splitv_rho0.4_kl_scratch_s1_mean_r -0.02 [-0.21, +0.18]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1_vs_splitv_rho0.4_kl_scratch_s2_mean_r -0.03 [-0.24, +0.17]  tie (CI spans 0)
+  splitv_rho0.4_kl_s2_vs_splitv_rho0.4_kl_scratch_mean_r   -0.03 [-0.22, +0.16]  tie (CI spans 0)
+  splitv_rho0.4_kl_s2_vs_splitv_rho0.4_kl_scratch_s1_mean_r -0.02 [-0.23, +0.21]  tie (CI spans 0)
+  splitv_rho0.4_kl_s2_vs_splitv_rho0.4_kl_scratch_s2_mean_r -0.03 [-0.24, +0.18]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_vs_splitv_rho0.4_kl_scratch_s1_mean_r +0.02 [-0.18, +0.22]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_vs_splitv_rho0.4_kl_scratch_s2_mean_r +0.00 [-0.21, +0.22]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_s1_vs_splitv_rho0.4_kl_scratch_s2_mean_r -0.02 [-0.25, +0.22]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_rlt_cosine_tau0.1_mean_r             +0.19 [-0.06, +0.43]  tie (CI spans 0)
+  splitv_rho0.4_kl_vs_rlt_cosine_tau0.2_mean_r             +0.02 [-0.20, +0.26]  tie (CI spans 0)
+  splitv_rho0.4_kl@r0.801_vs_rlt@tau0.025                  +0.08 [-0.16, +0.32]  tie (CI spans 0)  (1268 vs 1326 tokens)
+  splitv_rho0.4_kl@r0.7092_vs_rlt@tau0.05                  +0.00 [-0.26, +0.24]  tie (CI spans 0)  (1133 vs 1190 tokens)
+  splitv_rho0.4_kl@r0.6173_vs_rlt@tau0.1                   +0.03 [-0.26, +0.32]  tie (CI spans 0)  (992 vs 1029 tokens)
+  splitv_rho0.4_kl@r0.5255_vs_rlt@tau0.2                   +0.42 [+0.08, +0.79]  BETTER  (847 vs 838 tokens)
+  splitv_rho0.4_kl@r0.3418_vs_rlt@tau0.4                   +0.16 [-0.37, +0.69]  tie (CI spans 0)  (553 vs 610 tokens)
+  splitv_rho0.4_kl_vs_rlt_pooled                           +0.14 [-0.06, +0.35]  tie (CI spans 0)  (959 vs 999 tokens)
+  splitv_rho0.4_kl@r0.3418_vs_vpolicy_rho0.4_f1@k6         +0.56 [-0.08, +1.22]  tie (CI spans 0)  (553 vs 536 tokens)
+  splitv_rho0.4_kl@r0.4337_vs_vpolicy_rho0.4_f1@k12        +0.56 [+0.00, +1.11]  tie (CI spans 0)  (700 vs 680 tokens)
+  splitv_rho0.4_kl@r0.5255_vs_vpolicy_rho0.4_f1@k18        +0.71 [+0.21, +1.22]  BETTER  (847 vs 824 tokens)
+  splitv_rho0.4_kl@r0.6173_vs_vpolicy_rho0.4_f1@k24        +0.74 [+0.29, +1.16]  BETTER  (992 vs 968 tokens)
+  splitv_rho0.4_kl@r0.7092_vs_vpolicy_rho0.4_f1@k30        +0.34 [-0.03, +0.71]  tie (CI spans 0)  (1133 vs 1112 tokens)
+  splitv_rho0.4_kl@r0.801_vs_vpolicy_rho0.4_f1@k36         -0.03 [-0.34, +0.29]  tie (CI spans 0)  (1268 vs 1256 tokens)
+  splitv_rho0.4_kl@r0.8929_vs_vpolicy_rho0.4_f1@k42        -0.11 [-0.37, +0.16]  tie (CI spans 0)  (1405 vs 1400 tokens)
+  splitv_rho0.4_kl_vs_perframe_pooled                      +0.40 [+0.11, +0.67]  BETTER  (985 vs 968 tokens)
+  splitv_rho0.4_kl_s1_vs_rlt_cosine_tau0.1_mean_r          +0.10 [-0.11, +0.31]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1_vs_rlt_cosine_tau0.2_mean_r          -0.07 [-0.29, +0.15]  tie (CI spans 0)
+  splitv_rho0.4_kl_s1@r0.801_vs_rlt@tau0.025               +0.13 [-0.08, +0.34]  tie (CI spans 0)  (1277 vs 1326 tokens)
+  splitv_rho0.4_kl_s1@r0.7092_vs_rlt@tau0.05               -0.11 [-0.37, +0.13]  tie (CI spans 0)  (1141 vs 1190 tokens)
+  splitv_rho0.4_kl_s1@r0.6173_vs_rlt@tau0.1                -0.05 [-0.37, +0.26]  tie (CI spans 0)  (997 vs 1029 tokens)
+  splitv_rho0.4_kl_s1@r0.5255_vs_rlt@tau0.2                +0.21 [-0.19, +0.63]  tie (CI spans 0)  (847 vs 838 tokens)
+  splitv_rho0.4_kl_s1@r0.3418_vs_rlt@tau0.4                +0.24 [-0.34, +0.85]  tie (CI spans 0)  (552 vs 610 tokens)
+  splitv_rho0.4_kl_s1_vs_rlt_pooled                        +0.08 [-0.12, +0.31]  tie (CI spans 0)  (963 vs 999 tokens)
+  splitv_rho0.4_kl_s1@r0.3418_vs_vpolicy_rho0.4_f1@k6      +0.63 [+0.05, +1.24]  BETTER  (552 vs 536 tokens)
+  splitv_rho0.4_kl_s1@r0.4337_vs_vpolicy_rho0.4_f1@k12     +0.08 [-0.45, +0.58]  tie (CI spans 0)  (698 vs 680 tokens)
+  splitv_rho0.4_kl_s1@r0.5255_vs_vpolicy_rho0.4_f1@k18     +0.50 [+0.00, +0.98]  tie (CI spans 0)  (847 vs 824 tokens)
+  splitv_rho0.4_kl_s1@r0.6173_vs_vpolicy_rho0.4_f1@k24     +0.66 [+0.21, +1.08]  BETTER  (997 vs 968 tokens)
+  splitv_rho0.4_kl_s1@r0.7092_vs_vpolicy_rho0.4_f1@k30     +0.24 [-0.16, +0.61]  tie (CI spans 0)  (1141 vs 1112 tokens)
+  splitv_rho0.4_kl_s1@r0.801_vs_vpolicy_rho0.4_f1@k36      +0.03 [-0.29, +0.34]  tie (CI spans 0)  (1277 vs 1256 tokens)
+  splitv_rho0.4_kl_s1@r0.8929_vs_vpolicy_rho0.4_f1@k42     -0.03 [-0.32, +0.29]  tie (CI spans 0)  (1406 vs 1400 tokens)
+  splitv_rho0.4_kl_s1_vs_perframe_pooled                   +0.30 [+0.03, +0.57]  BETTER  (989 vs 968 tokens)
+  splitv_rho0.4_kl_s2_vs_rlt_cosine_tau0.1_mean_r          +0.10 [-0.16, +0.34]  tie (CI spans 0)
+  splitv_rho0.4_kl_s2_vs_rlt_cosine_tau0.2_mean_r          -0.07 [-0.34, +0.19]  tie (CI spans 0)
+  splitv_rho0.4_kl_s2@r0.801_vs_rlt@tau0.025               +0.24 [-0.03, +0.50]  tie (CI spans 0)  (1264 vs 1326 tokens)
+  splitv_rho0.4_kl_s2@r0.7092_vs_rlt@tau0.05               -0.08 [-0.42, +0.24]  tie (CI spans 0)  (1121 vs 1190 tokens)
+  splitv_rho0.4_kl_s2@r0.6173_vs_rlt@tau0.1                -0.26 [-0.61, +0.11]  tie (CI spans 0)  (971 vs 1029 tokens)
+  splitv_rho0.4_kl_s2@r0.5255_vs_rlt@tau0.2                +0.05 [-0.37, +0.48]  tie (CI spans 0)  (827 vs 838 tokens)
+  splitv_rho0.4_kl_s2@r0.3418_vs_rlt@tau0.4                +0.34 [-0.21, +0.95]  tie (CI spans 0)  (541 vs 610 tokens)
+  splitv_rho0.4_kl_s2_vs_rlt_pooled                        +0.06 [-0.17, +0.31]  tie (CI spans 0)  (945 vs 999 tokens)
+  splitv_rho0.4_kl_s2@r0.3418_vs_vpolicy_rho0.4_f1@k6      +0.74 [+0.11, +1.43]  BETTER  (541 vs 536 tokens)
+  splitv_rho0.4_kl_s2@r0.4337_vs_vpolicy_rho0.4_f1@k12     +0.13 [-0.40, +0.66]  tie (CI spans 0)  (684 vs 680 tokens)
+  splitv_rho0.4_kl_s2@r0.5255_vs_vpolicy_rho0.4_f1@k18     +0.34 [-0.16, +0.82]  tie (CI spans 0)  (827 vs 824 tokens)
+  splitv_rho0.4_kl_s2@r0.6173_vs_vpolicy_rho0.4_f1@k24     +0.45 [+0.00, +0.87]  tie (CI spans 0)  (971 vs 968 tokens)
+  splitv_rho0.4_kl_s2@r0.7092_vs_vpolicy_rho0.4_f1@k30     +0.26 [-0.11, +0.61]  tie (CI spans 0)  (1121 vs 1112 tokens)
+  splitv_rho0.4_kl_s2@r0.801_vs_vpolicy_rho0.4_f1@k36      +0.13 [-0.19, +0.42]  tie (CI spans 0)  (1264 vs 1256 tokens)
+  splitv_rho0.4_kl_s2@r0.8929_vs_vpolicy_rho0.4_f1@k42     +0.05 [-0.24, +0.34]  tie (CI spans 0)  (1407 vs 1400 tokens)
+  splitv_rho0.4_kl_s2_vs_perframe_pooled                   +0.30 [+0.03, +0.57]  BETTER  (974 vs 968 tokens)
+  splitv_rho0.4_kl_scratch_vs_rlt_cosine_tau0.1_mean_r     +0.13 [-0.12, +0.39]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_vs_rlt_cosine_tau0.2_mean_r     -0.04 [-0.29, +0.23]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch@r0.801_vs_rlt@tau0.025          +0.08 [-0.24, +0.42]  tie (CI spans 0)  (1257 vs 1326 tokens)
+  splitv_rho0.4_kl_scratch@r0.801_vs_rlt@tau0.05           -0.13 [-0.45, +0.16]  tie (CI spans 0)  (1257 vs 1190 tokens)
+  splitv_rho0.4_kl_scratch@r0.6173_vs_rlt@tau0.1           -0.24 [-0.58, +0.11]  tie (CI spans 0)  (977 vs 1029 tokens)
+  splitv_rho0.4_kl_scratch@r0.5255_vs_rlt@tau0.2           +0.26 [-0.16, +0.71]  tie (CI spans 0)  (838 vs 838 tokens)
+  splitv_rho0.4_kl_scratch@r0.3418_vs_rlt@tau0.4           +0.11 [-0.45, +0.69]  tie (CI spans 0)  (546 vs 610 tokens)
+  splitv_rho0.4_kl_scratch_vs_rlt_pooled                   +0.02 [-0.24, +0.27]  tie (CI spans 0)  (975 vs 999 tokens)
+  splitv_rho0.4_kl_scratch@r0.3418_vs_vpolicy_rho0.4_f1@k6 +0.50 [-0.16, +1.14]  tie (CI spans 0)  (546 vs 536 tokens)
+  splitv_rho0.4_kl_scratch@r0.4337_vs_vpolicy_rho0.4_f1@k12 +0.58 [+0.03, +1.11]  BETTER  (693 vs 680 tokens)
+  splitv_rho0.4_kl_scratch@r0.5255_vs_vpolicy_rho0.4_f1@k18 +0.56 [+0.05, +1.03]  BETTER  (838 vs 824 tokens)
+  splitv_rho0.4_kl_scratch@r0.6173_vs_vpolicy_rho0.4_f1@k24 +0.48 [+0.00, +0.95]  tie (CI spans 0)  (977 vs 968 tokens)
+  splitv_rho0.4_kl_scratch@r0.7092_vs_vpolicy_rho0.4_f1@k30 +0.24 [-0.16, +0.61]  tie (CI spans 0)  (1116 vs 1112 tokens)
+  splitv_rho0.4_kl_scratch@r0.801_vs_vpolicy_rho0.4_f1@k36 -0.03 [-0.37, +0.29]  tie (CI spans 0)  (1257 vs 1256 tokens)
+  splitv_rho0.4_kl_scratch@r0.8929_vs_vpolicy_rho0.4_f1@k42 +0.00 [-0.29, +0.29]  tie (CI spans 0)  (1401 vs 1400 tokens)
+  splitv_rho0.4_kl_scratch_vs_perframe_pooled              +0.33 [+0.04, +0.62]  BETTER  (975 vs 968 tokens)
+  splitv_rho0.4_kl_scratch_s1_vs_rlt_cosine_tau0.1_mean_r  +0.11 [-0.15, +0.39]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_s1_vs_rlt_cosine_tau0.2_mean_r  -0.06 [-0.32, +0.22]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_s1@r0.801_vs_rlt@tau0.025       -0.05 [-0.34, +0.21]  tie (CI spans 0)  (1262 vs 1326 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.7092_vs_rlt@tau0.05       -0.13 [-0.40, +0.11]  tie (CI spans 0)  (1122 vs 1190 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.6173_vs_rlt@tau0.1        -0.13 [-0.45, +0.21]  tie (CI spans 0)  (979 vs 1029 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.5255_vs_rlt@tau0.2        +0.05 [-0.37, +0.48]  tie (CI spans 0)  (834 vs 838 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.3418_vs_rlt@tau0.4        +0.26 [-0.24, +0.82]  tie (CI spans 0)  (545 vs 610 tokens)
+  splitv_rho0.4_kl_scratch_s1_vs_rlt_pooled                +0.00 [-0.23, +0.23]  tie (CI spans 0)  (948 vs 999 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.3418_vs_vpolicy_rho0.4_f1@k6 +0.66 [+0.03, +1.30]  BETTER  (545 vs 536 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.4337_vs_vpolicy_rho0.4_f1@k12 +0.63 [+0.05, +1.19]  BETTER  (690 vs 680 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.5255_vs_vpolicy_rho0.4_f1@k18 +0.34 [-0.19, +0.85]  tie (CI spans 0)  (834 vs 824 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.6173_vs_vpolicy_rho0.4_f1@k24 +0.58 [+0.13, +1.03]  BETTER  (979 vs 968 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.7092_vs_vpolicy_rho0.4_f1@k30 +0.21 [-0.19, +0.58]  tie (CI spans 0)  (1122 vs 1112 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.801_vs_vpolicy_rho0.4_f1@k36 -0.16 [-0.50, +0.19]  tie (CI spans 0)  (1262 vs 1256 tokens)
+  splitv_rho0.4_kl_scratch_s1@r0.8929_vs_vpolicy_rho0.4_f1@k42 -0.05 [-0.32, +0.24]  tie (CI spans 0)  (1402 vs 1400 tokens)
+  splitv_rho0.4_kl_scratch_s1_vs_perframe_pooled           +0.32 [+0.01, +0.61]  BETTER  (976 vs 968 tokens)
+  splitv_rho0.4_kl_scratch_s2_vs_rlt_cosine_tau0.1_mean_r  +0.13 [-0.14, +0.37]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_s2_vs_rlt_cosine_tau0.2_mean_r  -0.04 [-0.31, +0.21]  tie (CI spans 0)
+  splitv_rho0.4_kl_scratch_s2@r0.801_vs_rlt@tau0.025       +0.16 [-0.16, +0.48]  tie (CI spans 0)  (1258 vs 1326 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.801_vs_rlt@tau0.05        -0.05 [-0.40, +0.26]  tie (CI spans 0)  (1258 vs 1190 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.6173_vs_rlt@tau0.1        +0.05 [-0.29, +0.37]  tie (CI spans 0)  (976 vs 1029 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.5255_vs_rlt@tau0.2        +0.16 [-0.24, +0.61]  tie (CI spans 0)  (836 vs 838 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.3418_vs_rlt@tau0.4        -0.03 [-0.56, +0.53]  tie (CI spans 0)  (545 vs 610 tokens)
+  splitv_rho0.4_kl_scratch_s2_vs_rlt_pooled                +0.06 [-0.19, +0.29]  tie (CI spans 0)  (975 vs 999 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.3418_vs_vpolicy_rho0.4_f1@k6 +0.37 [-0.24, +0.98]  tie (CI spans 0)  (545 vs 536 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.4337_vs_vpolicy_rho0.4_f1@k12 +0.24 [-0.32, +0.77]  tie (CI spans 0)  (691 vs 680 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.5255_vs_vpolicy_rho0.4_f1@k18 +0.45 [-0.05, +0.90]  tie (CI spans 0)  (836 vs 824 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.6173_vs_vpolicy_rho0.4_f1@k24 +0.77 [+0.34, +1.19]  BETTER  (976 vs 968 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.7092_vs_vpolicy_rho0.4_f1@k30 +0.40 [+0.03, +0.74]  BETTER  (1117 vs 1112 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.801_vs_vpolicy_rho0.4_f1@k36 +0.05 [-0.29, +0.40]  tie (CI spans 0)  (1258 vs 1256 tokens)
+  splitv_rho0.4_kl_scratch_s2@r0.8929_vs_vpolicy_rho0.4_f1@k42 +0.05 [-0.21, +0.32]  tie (CI spans 0)  (1401 vs 1400 tokens)
+  splitv_rho0.4_kl_scratch_s2_vs_perframe_pooled           +0.33 [+0.08, +0.55]  BETTER  (975 vs 968 tokens)
+  rlt@tau0.025_vs_random_drop@tau0.025                     +0.11 [-0.13, +0.37]  tie (CI spans 0)
+  rlt@tau0.05_vs_random_drop@tau0.05                       +0.56 [+0.19, +0.95]  BETTER
+  rlt@tau0.1_vs_random_drop@tau0.1                         +0.79 [+0.37, +1.24]  BETTER
+  rlt@tau0.2_vs_random_drop@tau0.2                         +1.00 [+0.50, +1.51]  BETTER
+  rlt@tau0.4_vs_random_drop@tau0.4                         +0.82 [+0.29, +1.32]  BETTER
+  entropy_split_vs_random_split_mean_k                     +0.27 [-0.01, +0.56]  tie (CI spans 0)
+  entropy_split_clip_vs_entropy_split_mean_k               -0.01 [-0.09, +0.08]  tie (CI spans 0)
+
+backbone throughput at fixed token counts (no padding): 392: 210 clips/s  536: 159 clips/s  680: 148 clips/s  968: 114 clips/s  1256: 88 clips/s  1568: 66 clips/s
+saved runs/phase2_ucf101/eval_phase4_perframe.json, .png and per-clip .npz

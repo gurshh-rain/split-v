@@ -1,0 +1,19 @@
+  test: 16/3783 clips (0.1 min)
+  test: 336/3783 clips (0.3 min)
+  test: 656/3783 clips (0.5 min)
+  test: 976/3783 clips (0.8 min)
+  test: 1296/3783 clips (1.0 min)
+  test: 1616/3783 clips (1.2 min)
+  test: 1936/3783 clips (1.4 min)
+  test: 2256/3783 clips (1.6 min)
+  test: 2576/3783 clips (1.8 min)
+  test: 2896/3783 clips (2.0 min)
+  test: 3216/3783 clips (2.2 min)
+  test: 3536/3783 clips (2.4 min)
+  train: 16/1000 clips (0.0 min)
+  train: 336/1000 clips (0.2 min)
+  train: 656/1000 clips (0.4 min)
+  train: 976/1000 clips (0.6 min)
+train: 1000 clips, camera motion px/step: median 1.22, terciles [0.3  3.19], 90th pct 8.96
+test: 3783 clips, camera motion px/step: median nan, terciles [nan nan], 90th pct nan
+wrote runs/phase2_ucf101/camera_motion.npz

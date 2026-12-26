@@ -1,0 +1,15 @@
+  80 clips (0.1 min)
+  160 clips (0.2 min)
+  240 clips (0.2 min)
+  320 clips (0.3 min)
+  400 clips (0.3 min)
+  480 clips (0.4 min)
+
+496 timed clips, batch 8, mps, ms per clip
+method              tokens  padded       embed      select    assemble transformer    total    acc
+all tokens            1568    1568        1.82        0.03        0.73       11.90    14.49  95.77
+RLT tau0.4             598     984        1.82        0.27        0.51        7.24     9.84  95.97
+SPLIT-V @0.3698        592     750        1.82        1.80        0.42        5.26     9.30  95.56
+RLT tau0.8             362     600        1.82        0.26        0.36        4.17     6.61  93.15
+SPLIT-V @0.2285        362     449        1.81        1.70        0.30        3.08     6.90  94.96
+wrote runs/phase2_ucf101/timing_breakdown.json
