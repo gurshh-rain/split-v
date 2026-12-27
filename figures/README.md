@@ -1,3 +1,4 @@
+*This was trained on an M5 Macbook Pro, currently running far more tests on a 5070 + larger datasets.
 # Paper figures
 
 Figures for the SPLIT-V paper, made from saved evaluation outputs. Nothing here retrains or re-evaluates a model.
