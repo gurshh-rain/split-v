@@ -1,5 +1,18 @@
 # SPLIT-V
 
+For the local RTX 5070 reproduction, start with [Windows setup and checks](SETUP.md).
+The [experiment log](EXPERIMENTS.md) separates these measurements from the original results below.
+See the [research notes](RESEARCH.md), [roadmap](ROADMAP.md) and [local changes](CHANGELOG.md).
+The [three-dataset CUDA policy study](EXPERIMENTS.md#five-policy-optimizations-on-the-rtx-5070) compares four candidate implementations with accelerated RLT and two earlier controls.
+
+| RTX 5070 study | Report | Measurements |
+|---|---|---|
+| Reproduction, training and packed attention | [Initial report](reports/SPLIT_V_RTX5070_Results.pdf) | [Evaluation points](reports/results/joint_points.csv) |
+| Parallel memoryless selection | [Method and ablation](reports/parallel_memoryless/report.md) | [Parity](reports/parallel_memoryless/accuracy_parity.csv) |
+| Coarse projection and cosine | [CUDA features](reports/optimized_features/report.md) | [Direct comparisons](reports/optimized_features/outer_comparisons.csv) |
+| Three-dataset distillation | [Student policies](reports/lean_study/report.md) | [Comparisons](reports/lean_study/comparison.csv) |
+| Selective projection and fixed counts | [Policy optimizations](reports/rapid_study/SPLIT_V_Policy_Optimization_5070.pdf) | [Full analysis](reports/rapid_study/report.md) |
+
 SPLIT-V trains a small reinforcement learning policy to decide, for each region of each video frame,
 whether to reuse the previous frame's token, keep a coarse patch, or split it into fine patches. The aim
 is to make video transformers much cheaper without losing accuracy, especially when the camera is moving.

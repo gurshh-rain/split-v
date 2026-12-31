@@ -11,6 +11,8 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
+from .video_vit import MixedVideoViT
+
 
 class SplitPolicy(nn.Module):
     def __init__(self, dim=384, hidden=192, heads=4, context_layers=0, separate_inputs=False):
@@ -36,3 +38,13 @@ class SplitPolicy(nn.Module):
         ctx, _ = self.cross(q, kv, kv, need_weights=False)
         feat = torch.cat([zp, ctx.view(b, r, -1)], dim=-1)
         return self.head(self.context(feat)).squeeze(-1)
+
+
+def video_policy_logits(policy: SplitPolicy, model: MixedVideoViT, emb: tuple[torch.Tensor, torch.Tensor],
+                        feat_blocks: int) -> torch.Tensor:
+    """Split logits (B, S, 49), each slot scored on its own (coarse pass + SplitPolicy per slot)."""
+    coarse, fine = emb
+    b, s, r, d = coarse.shape
+    parent = model.coarse_context(coarse, feat_blocks)
+    z = policy(parent.reshape(b * s, r, d).float(), fine.reshape(b * s, r, 4, d).float())
+    return z.view(b, s, r)

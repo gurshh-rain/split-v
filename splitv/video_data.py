@@ -12,6 +12,7 @@ The official split lists are used (split 1 by default: 9,537 train / 3,783 test 
 
 from __future__ import annotations
 
+import json
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -101,10 +102,23 @@ def frame_count(path: str) -> int:
         return sum(1 for _ in container.decode(video=0))
 
 
-class UCF101Clips(Dataset):
-    def __init__(self, items, train, num_frames=16, stride=4, crop=224):
+def training_lengths() -> dict[str, int]:
+    """Use measured frame counts for the official split 1 videos with inaccurate AVI headers."""
+    path: Path = Path(__file__).resolve().parents[1] / "records/ucf101-train-lengths.json"
+    data: dict = json.loads(path.read_text("utf-8"))
+    if data["clips"] != 9537 or data["decoded_frames"] != 1786081:
+        raise ValueError(f"Invalid UCF101 frame count audit in {path}")
+    return {key: value["decoded"] for key, value in data["mismatches"].items()}
+
+
+class AVIClips(Dataset):
+    """UCF101 and HMDB51 share the same sampling and resize protocol."""
+
+    def __init__(self, items: list[tuple[str, int]], train: bool, num_frames: int, stride: int, crop: int,
+                 lengths: dict[str, int]) -> None:
         self.items, self.train = items, train
         self.num_frames, self.stride, self.crop = num_frames, stride, crop
+        self.lengths = lengths
         self._rng = None
 
     def __len__(self):
@@ -114,7 +128,9 @@ class UCF101Clips(Dataset):
         if self._rng is None:  # one stateful generator per worker, so augmentations differ every epoch
             self._rng = np.random.default_rng(torch.initial_seed() % 2**63)
         path, label = self.items[i]
-        idx = clip_indices(frame_count(path), self.num_frames, self.stride, self.train, self._rng)
+        key = Path(path).stem
+        length = self.lengths[key] if key in self.lengths else frame_count(path)
+        idx = clip_indices(length, self.num_frames, self.stride, self.train, self._rng)
         x = read_frames(path, idx)
         h, w = x.shape[1:3]
         c = self.crop
@@ -127,6 +143,11 @@ class UCF101Clips(Dataset):
             top, left = (h - c) // 2, (w - c) // 2
             x = x[:, top:top + c, left:left + c]
         return torch.from_numpy(np.ascontiguousarray(x)), label
+
+
+class UCF101Clips(AVIClips):
+    def __init__(self, items, train, num_frames=16, stride=4, crop=224):
+        super().__init__(items, train, num_frames, stride, crop, training_lengths() if train else {})
 
 
 def _worker_init(_):

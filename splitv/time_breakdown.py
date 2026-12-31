@@ -53,8 +53,12 @@ def main():
 
     device = pick_device(args.device)
     out = Path(args.out)
+    if (out / "timing_breakdown.json").exists():
+        ap.error("A timing record exists. Use splitv.cuda_benchmark with a fresh --output for CUDA runs.")
     model = load_video_backbone(str(out / "backbone.pt"), device)
     margs = torch.load(out / "backbone.pt", map_location="cpu", weights_only=False)["args"]
+    if margs.get("holdout") or margs.get("dataset", "ucf101") != "ucf101":
+        ap.error("This historical timing protocol requires the original UCF101 backbone")
     loader = ucf101_loader(args.data, False, args.bs, args.workers, margs["split"], margs["stride"], args.limit)
     pol, fb, _ = load_splitv(out / f"{args.splitv}.pt", model.dim, device)
     mus = json.loads((out / args.mu_from).read_text())["splitv_mu"][args.splitv]

@@ -6,3 +6,19 @@ architecture.md
 splitv/pexels.mp4
 paper/arxiv/
 paper/arxiv.tar.gz
+
+# Local workspace notes and tooling
+context.md
+*.local.md
+.mcp.json
+
+# Local environment and temporary outputs
+.env
+.env.*
+.venv/
+venv/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tmp

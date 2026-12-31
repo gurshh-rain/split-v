@@ -1,0 +1,20 @@
+# Match the working-copy bytes used by the Windows study's source digests.
+checks/*.py text eol=lf
+checks/*.ps1 text eol=lf
+splitv/*.py text eol=crlf
+splitv/adaptation.py text eol=lf
+splitv/attention_profile.py text eol=lf
+splitv/budgets.py text eol=lf
+splitv/cuda_benchmark.py text eol=lf
+splitv/fast_*.py text eol=lf
+splitv/lean_*.py text eol=lf
+splitv/packed.py text eol=lf
+splitv/rapid_*.py text eol=lf
+splitv/study_*.py text eol=lf
+records/*.json text eol=crlf
+records/m5-inputs.json text eol=lf
+reports/**/*.csv text eol=crlf
+reports/**/*.pdf binary
+reports/**/*.png binary
+tools/rtx5070/*.py text eol=lf
+tools/rtx5070/*.ps1 text eol=lf

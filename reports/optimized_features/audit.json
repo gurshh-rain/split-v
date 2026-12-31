@@ -1,0 +1,21 @@
+{
+  "settings": 49,
+  "full_changed_actions": 0,
+  "full_changed_predictions": 0,
+  "full_changed_correctness": 0,
+  "full_changed_lengths": 0,
+  "prior_controls_changed_predictions": 0,
+  "prior_controls_changed_correctness": 0,
+  "prior_controls_changed_lengths": 0,
+  "staged": 483,
+  "direct": 105,
+  "timed_changed_predictions": 0,
+  "timed_changed_correctness": 0,
+  "timed_changed_lengths": 0,
+  "predictions_vs_r0": 0,
+  "lengths_vs_r0": 0,
+  "predictions_vs_full": 51,
+  "lengths_vs_full": 17898,
+  "direct_predictions_vs_staged": 0,
+  "direct_lengths_vs_staged": 0
+}

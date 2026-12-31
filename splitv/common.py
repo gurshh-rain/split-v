@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import random
 
 import numpy as np
@@ -35,3 +36,9 @@ def sync(device: torch.device):
         torch.cuda.synchronize()
     elif device.type == "mps":
         torch.mps.synchronize()
+
+
+def log_memory(device: torch.device) -> None:
+    if device.type == "cuda":
+        print(json.dumps({"peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
+                          "peak_reserved_bytes": torch.cuda.max_memory_reserved(device)}), flush=True)

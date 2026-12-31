@@ -1,0 +1,29 @@
+{
+  "source": "Qualcomm",
+  "parts": [
+    {
+      "url": "https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/dataset/AIDataset/Something-Something-V2/20bn-something-something-v2-00",
+      "bytes": 10000000000,
+      "sha256": "aab5bf3badcdf58aed2ac4b6c219a910ea97069b346bcb3ab19202b42dc8f0aa"
+    },
+    {
+      "url": "https://apigwx-aws.qualcomm.com/qsc/public/v1/api/download/software/dataset/AIDataset/Something-Something-V2/20bn-something-something-v2-01",
+      "bytes": 9444975475,
+      "sha256": "65b505fd26e7e72b745421d33508a5b5fcb7544c6b5510e39aa754282bad8d24"
+    },
+    {
+      "url": "https://softwarecenter.qualcomm.com/api/download/software/dataset/AIDataset/Something-Something-V2/20bn-something-something-download-package-labels.zip",
+      "bytes": 5140376,
+      "sha256": "8e9859f2862c3626dd1cd013dbc0bccccc12ab48d7c18812e3f302988d6f2c0c"
+    }
+  ],
+  "hashes": "local SHA-256 after resuming the interrupted second part",
+  "files": 220847,
+  "train": 168913,
+  "validation": 24777,
+  "overlap": 0,
+  "labels": 174,
+  "checkpoint": "MCG-NJU/videomae-small-finetuned-ssv2",
+  "revision": "55947f6dd36aaeff50bcc796a2d93d8e3c0246ad",
+  "logit_max_error_fp32": 6.2585e-7
+}

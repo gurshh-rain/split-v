@@ -1,0 +1,335 @@
+{
+  "date_local": "2026-12-26",
+  "scope": "Environment and inference validation only",
+  "baseline": "00d1d7b5e46f380583f0091c072f7df576d48f3a",
+  "branch": "research/rtx5070-baseline",
+  "sha256": {
+    "checks/cuda.py": "a18a12b073e7930decee890ce32db24cd0e24cd5caf4a91291a82c61e0e7c4d9",
+    "checks/flops.py": "7fb1509096f3e666491100e6df4bf1cfa2d7113a0feb3b72298880d6a259e5ab",
+    "checks/ucf101.py": "59443bee707f460be3d084609a8bb9c493a531cdddd39366074da927f3f5cf99",
+    "checks/ucf_smoke.py": "c1aa58b1fea0df9f7ac306add88d4bdf1cebe4f3b6ad35f5161177f88c3dd779",
+    "requirements-win-cu132.txt": "b8070917970e53e09ed4144597ef6ee68db3841f800ea842d3bdd92071e94d6a",
+    "requirements.txt": "054397f20e7c9425e9a3ad2ebe7884e0f8819b5661924bd1674eb420e9692bc6",
+    "SPLIT-V_Research_Proposal.pdf": "cfb5891c394e5bea7e1408573378611f4eab5bb50f485e75cdfc7a92078e75cc",
+    "paper/main.pdf": "e4e508a155f4cdd81acc7a611e3b1abdf0dbd87fc8bd467ee29f8d2c09f8fccf",
+    "splitv/test.mp4": "51aa5ca35ac6ed0dc76031ad0982eadebfbf0943d9b1cc7f8b79ba3489fc71ec"
+  },
+  "hardware": {
+    "os": "Windows 11 Home 10.0.26300 x64",
+    "cpu": "Intel Core i9-14900F",
+    "cores": 24,
+    "threads": 32,
+    "ram_bytes": 34359738368,
+    "os_visible_ram_bytes": 34125828096,
+    "initial_disk_free_bytes": 1537304293376,
+    "gpu_count": 1,
+    "driver": "610.88",
+    "driver_model": "WDDM",
+    "driver_cuda_umd": "13.3",
+    "sm_count": 48,
+    "compute_capability": "12.0",
+    "vram_mib": 12227,
+    "initial_free_mib": 11007,
+    "power_limit_w": 250
+  },
+  "software": {
+    "python": "3.12.15",
+    "pip": "26.3.1",
+    "uv": "0.13.1",
+    "git": "2.56.1.windows.2",
+    "tar": "bsdtar 3.8.9",
+    "torch_build": "5c4886908584029761b579af026dcfb627c84070",
+    "pip_check": "No broken requirements found.",
+    "lock_replay": "dry run with --ignore-installed, 53 of 53 matched",
+    "packages": [
+      "annotated-doc==0.0.7",
+      "annotated-types==0.8.0",
+      "anyio==4.16.0",
+      "av==19.1.0",
+      "click==8.5.1",
+      "colorama==0.4.6",
+      "contourpy==1.4.0",
+      "cycler==0.12.1",
+      "filelock==4.6.1",
+      "fonttools==4.69.1",
+      "fsspec==2026.9.0",
+      "h11==0.16.0",
+      "hf-xet==1.8.2",
+      "httpcore2==2.18.2",
+      "httpx2==2.18.2",
+      "huggingface_hub==2.8.0",
+      "idna==3.22",
+      "Jinja2==3.1.6",
+      "kernels==0.19.3",
+      "kiwisolver==1.5.1",
+      "markdown-it-py==4.4.0",
+      "MarkupSafe==3.0.3",
+      "matplotlib==3.11.2",
+      "mdurl==0.1.2",
+      "mpmath==1.3.0",
+      "networkx==3.7",
+      "numpy==2.5.5",
+      "packaging==26.4",
+      "pillow==13.0.0",
+      "pip==26.3.1",
+      "pydantic==2.14.4",
+      "pydantic_core==2.50.5",
+      "Pygments==2.21.1",
+      "pyparsing==3.3.4",
+      "python-dateutil==4.0.0",
+      "PyYAML==6.0.5",
+      "regex==2026.12.26",
+      "rich==15.0.0",
+      "safetensors==0.8.0",
+      "setuptools==78.1.0",
+      "shellingham==1.5.4",
+      "sympy==1.14.0",
+      "timm==1.0.32",
+      "tokenizers==0.23.3",
+      "tomlkit==0.15.3",
+      "torch==2.14.1+cu132",
+      "torchvision==0.29.1+cu132",
+      "tqdm==4.70.2",
+      "transformers==5.27.1",
+      "truststore==0.10.5",
+      "typer==0.30.1",
+      "typing-inspection==0.4.5",
+      "typing_extensions==4.16.0",
+      "tzdata==2026.6"
+    ],
+    "libavcodec": "63.24.100"
+  },
+  "hf": {
+    "repo": "MCG-NJU/videomae-small-finetuned-kinetics",
+    "revision": "1bf2b82c809609f5df1ea7648aee577e2e486b63",
+    "weight_bytes": 88197173,
+    "model_sha256": "d69585904fec7e507bf2edfba4a7abe2b92def9afc76460d1dc14dbbf864bcfc",
+    "config_sha256": "20b05a5026313946ec026dc0c7be4f1f641c47ab66ec7125d406403ce251165c",
+    "preprocessor_sha256": "c3aa722f22a7ff0d234d407862025fe47672f74f46f92c91f757f7a7354107c2",
+    "config_heads": 16,
+    "comparison_heads": 6
+  },
+  "dataset": {
+    "rar_sha256": "ca8dfadb4c891cb11316f94d52b6b0ac2a11994e67a0cae227180cd160bd8e55",
+    "rar_bytes": 6932971618,
+    "zip_sha256": "5c0d1a53b8ed364a2ac830a73f405e51bece7d98ce1254fd19ed4a36b224bd27",
+    "zip_bytes": 113943,
+    "avi_bytes": 7193326396,
+    "verification": {
+      "classes": 101,
+      "splits": [
+        {
+          "split": 1,
+          "train": 9537,
+          "test": 3783,
+          "shared_groups": 0
+        },
+        {
+          "split": 2,
+          "train": 9586,
+          "test": 3734,
+          "shared_groups": 0
+        },
+        {
+          "split": 3,
+          "train": 9624,
+          "test": 3696,
+          "shared_groups": 0
+        }
+      ],
+      "decoded_videos": 13320,
+      "decoded_frames": 2483297,
+      "min_frames": 29,
+      "max_frames": 1776
+    }
+  },
+  "upstream": {
+    "command": "python -m splitv.video_vit --device cuda",
+    "seed": 0,
+    "exit_code": 0,
+    "output": [
+      "all-fine vs Hugging Face VideoMAE (6 heads): max |dlogit| = 3.43e-07",
+      "padded mixed batch vs single clips: max |dlogit| = 1.67e-06",
+      "run lengths and coverage: ok",
+      "392 tokens: counted 19.54 GFLOPs, formula 22.37",
+      "1568 tokens: counted 69.48 GFLOPs, formula 114.80"
+    ],
+    "help_passed": [
+      "train_video",
+      "train_video_policy",
+      "train_splitv",
+      "eval_video",
+      "time_breakdown"
+    ]
+  },
+  "gpu_check": {
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "cuda": "13.2",
+    "cudnn": 92400,
+    "architectures": [
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_90",
+      "sm_100",
+      "sm_120"
+    ],
+    "imports": [
+      "torch",
+      "torchvision",
+      "timm",
+      "numpy",
+      "PIL",
+      "matplotlib",
+      "transformers",
+      "av"
+    ],
+    "torch": "2.14.1+cu132",
+    "mask_seed": 0,
+    "source": "splitv/test.mp4",
+    "all_fine_fp32_vs_hf": 1.5497207641601562E-06,
+    "bf16_vs_fp32": 0.03794145584106445,
+    "top1_class_indices": [
+      308,
+      308,
+      308
+    ],
+    "tokens": [
+      492,
+      1317
+    ],
+    "coverage": [
+      1568.0,
+      1568.0
+    ],
+    "fp32": {
+      "batch_vs_single": 4.76837158203125E-06,
+      "changed_neighbor": 0.0
+    },
+    "bf16": {
+      "batch_vs_single": 0.046875,
+      "changed_neighbor": 0.0
+    },
+    "single_peak_allocated_bytes": 266244608,
+    "peak_allocated_bytes": 334044672,
+    "peak_reserved_bytes": 419430400
+  },
+  "cpu_flops_seed_0": [
+    {
+      "tokens": 392,
+      "default_count": 19537407744,
+      "math_count": 22369742592,
+      "analytical": 22369742592,
+      "attention_products": 2832334848
+    },
+    {
+      "tokens": 1568,
+      "default_count": 69478985472,
+      "math_count": 114796343040,
+      "analytical": 114796343040,
+      "attention_products": 45317357568
+    }
+  ],
+  "ucf_smoke": {
+    "train_videos": [
+      "v_LongJump_g10_c03.avi",
+      "v_Hammering_g17_c04.avi",
+      "v_Skiing_g08_c06.avi",
+      "v_ApplyEyeMakeup_g14_c05.avi",
+      "v_StillRings_g15_c01.avi",
+      "v_Skiing_g24_c04.avi",
+      "v_MoppingFloor_g09_c01.avi",
+      "v_TennisSwing_g25_c06.avi",
+      "v_HighJump_g21_c01.avi",
+      "v_RockClimbingIndoor_g19_c01.avi",
+      "v_PlayingDaf_g21_c05.avi",
+      "v_Typing_g16_c03.avi",
+      "v_HorseRiding_g22_c04.avi",
+      "v_Skiing_g24_c02.avi",
+      "v_Drumming_g12_c07.avi",
+      "v_TableTennisShot_g24_c07.avi"
+    ],
+    "split": 1,
+    "seed": 0,
+    "head": "Kinetics-400",
+    "full_token_bf16": [
+      {
+        "batch": 1,
+        "allocated_bytes": 162340864,
+        "reserved_bytes": 188743680
+      },
+      {
+        "batch": 2,
+        "allocated_bytes": 196073984,
+        "reserved_bytes": 260046848
+      },
+      {
+        "batch": 4,
+        "allocated_bytes": 264456192,
+        "reserved_bytes": 436207616
+      },
+      {
+        "batch": 8,
+        "allocated_bytes": 402809856,
+        "reserved_bytes": 775946240
+      },
+      {
+        "batch": 16,
+        "allocated_bytes": 679190016,
+        "reserved_bytes": 1451229184
+      }
+    ],
+    "heuristic_tokens": {
+      "coarse": [
+        392,
+        392
+      ],
+      "random_k12": [
+        680,
+        680
+      ],
+      "entropy_k12": [
+        680,
+        680
+      ],
+      "rlt_0.4": [
+        1040,
+        242
+      ],
+      "rlt_entropy_0.4_k12": [
+        581,
+        131
+      ]
+    }
+  },
+  "extra_smoke": {
+    "bf16_32x32_ones_matmul": 32,
+    "torchvision_cuda_nms": "pass",
+    "cuda_event_pair": "pass",
+    "deit_weights": "random",
+    "deit_seed": 0,
+    "deit_fp32_all_fine_abs_max": 7.599592208862305E-07,
+    "deit_fp32_mixed_abs_max": 1.8477439880371094E-06
+  },
+  "attention": {
+    "padded_probe": "BF16 [1,6,448,64], 392 valid keys, seed 0",
+    "ops": [
+      "aten::_scaled_dot_product_efficient_attention",
+      "aten::_efficient_attention_forward"
+    ],
+    "profiler_gpu_events": 6,
+    "torch_flash_available": false,
+    "varlen": "BF16 [448,6,64], cu_seq=[0,192,448], max=256",
+    "varlen_error": "USE_FLASH_ATTENTION was not enabled for build.",
+    "xformers": "isolated wheels xformers 0.0.36 and mslk 1.4.0+cu132",
+    "xformers_input": "BF16 [1,448,6,64] BlockDiagonalMask([192,256])",
+    "xformers_error": "No operator found for memory_efficient_attention_forward",
+    "extensions_installed": false
+  },
+  "sources_sha256": {
+    "apt": "c360aa5490f58974ea9401586248ea687d4ece107c9e8b2951d049c302ce0229",
+    "rlt": "90afc7e2caa4e6863f01f39753f6a281b677a9ad0660bd6324b171c5aef44f2f",
+    "split": "fbf2a24f18862295908cd449ea98d22fce3507d496c972592e5215c36e6b5c2d",
+    "online": "7ade1b06d260830d453241f6cd3b8908730a78f4c9a235e39c44ee92919e1c63"
+  }
+}

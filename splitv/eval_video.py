@@ -39,7 +39,8 @@ import torch
 from .common import autocast, pick_device, sync
 from .evaluate import paired_bootstrap
 from .train_video import load_video_backbone
-from .video_data import Normalizer, ucf101_loader
+from .study_data import centre_loader, checkpoint_protocol, evaluation_items, partitions, subset, validate_protocol
+from .video_data import Normalizer
 from .video_tokens import (_per_clip_topk, _per_slot_topk, action_counts, entropy_split, from_actions, n_tokens,
                            random_fine_drop, random_mixed, random_split, rlt, rlt_entropy, shuffle_actions, uniform)
 from .video_vit import N_COARSE, N_FULL, gflops
@@ -388,6 +389,7 @@ def plot(summary, path, title, exclude=()):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
+    ap.add_argument("--holdout", action="store_true", help="require a UCF101 development backbone")
     ap.add_argument("--out", default="runs/phase2_ucf101")
     ap.add_argument("--backbone", default=None, help="defaults to <out>/backbone.pt")
     ap.add_argument("--ks", type=int, nargs="*", default=DEFAULT_KS)
@@ -421,12 +423,25 @@ def main():
 
     device = pick_device(args.device)
     out = Path(args.out)
+    if out.resolve() == Path("runs/phase2_ucf101").resolve():
+        ap.error("Choose a separate --out and supply --backbone to preserve the original evaluations")
+    out.mkdir(parents=True, exist_ok=True)
     bb = args.backbone or str(out / "backbone.pt")
     model = load_video_backbone(bb, device)
     margs = torch.load(bb, map_location="cpu", weights_only=False)["args"]
-    loader = ucf101_loader(args.data, False, args.bs, args.workers, margs["split"], margs["stride"], args.limit)
+    protocol = checkpoint_protocol(Path(bb))
+    if protocol.corpus != "ucf101":
+        ap.error("Use splitv.study_eval --phase dev or --phase final for SSv2 evaluation")
+    if args.holdout and not protocol.holdout:
+        ap.error("--holdout requires a backbone fitted without development groups 23–25")
+    if protocol.holdout:
+        for policy in args.policy + args.splitv:
+            validate_protocol(Path(policy), protocol)
+    phase = "dev" if protocol.holdout else "final"
+    examples = evaluation_items(Path(args.data), protocol, phase)
+    loader = centre_loader(subset(examples, args.limit), protocol, args.bs, args.workers)
     n = len(loader.dataset)
-    print(f"backbone {bb} (masks={margs['masks']}, pool={margs['pool']}), {n} test clips", flush=True)
+    print(f"backbone {bb} (masks={margs['masks']}, pool={margs['pool']}), {n} {phase} clips", flush=True)
     from .train_video_policy import load_video_policy
 
     policies = {Path(p).stem: load_video_policy(p, model.dim, device) for p in args.policy}
@@ -435,14 +450,11 @@ def main():
         print(f"  policy {name}: coarse pass {policies[name][1]} blocks, selection {g:.2f} GFLOPs per clip", flush=True)
     splitv = {}
     if args.splitv:
-        from torch.utils.data import DataLoader
-
         from .splitv_policy import load_splitv
-        from .video_data import UCF101Clips, ucf101_items
 
-        items, _ = ucf101_items(Path(args.data), margs["split"], True)
+        items, _ = partitions(Path(args.data), protocol)
         items = [items[i] for i in np.random.default_rng(0).permutation(len(items))[:args.calib_clips]]
-        calib = DataLoader(UCF101Clips(items, False, stride=margs["stride"]), batch_size=16, num_workers=args.workers)
+        calib = centre_loader(items, protocol, 16, args.workers)
         if args.match_perframe:  # per-frame SPLIT spends a fixed 392 + 8 slots x 3 extra tokens x k splits
             args.splitv_fracs = [round((N_FULL // 4 + 24 * k) / N_FULL, 4) for k in args.ks]
         if args.match_rlt:  # budgets = RLT's mean tokens on these training clips, so neither side sees test clips
@@ -464,6 +476,8 @@ def main():
                   f"mode uses {mode_frac:.3f} of the tokens on {len(items)} training clips; calibrated mu " +
                   ", ".join(f"{f}: {m:+.3f}" for f, m in mus.items()), flush=True)
     tag = args.tag or ("_".join(list(policies) + list(splitv)) if policies or splitv else "baselines")
+    if any((out / f"eval_{tag}{suffix}").exists() for suffix in (".json", "_per_clip.npz", ".png")):
+        ap.error("This evaluation already exists. Supply a distinct --tag or --out.")
 
     prev, skip = None, set()
     if args.reuse:
@@ -492,7 +506,7 @@ def main():
     pairs = paired(per_clip, args.ks, args.taus, list(policies), list(splitv), args.perframe)
     curve = throughput_curve(model, device, args.amp)
 
-    print(f"\nUCF101 split {margs['split']} test, {n} clips, 1 clip x 1 crop ({(time.time() - t0) / 60:.1f} min)")
+    print(f"\nUCF101 split {margs['split']} {phase}, {n} clips, 1 clip x 1 crop ({(time.time() - t0) / 60:.1f} min)")
     print(f"{'setting':<30} {'acc%':>6} {'tokens':>7} {'±':>5} {'min':>5} {'max':>5} {'frac':>5} {'GFLOPs':>6} "
           f"{'clip/s':>6}  drop/coarse/split  fine-dropped")
     for name, s in summary.items():
@@ -509,7 +523,7 @@ def main():
           "  ".join(f"{t}: {c:.0f} clips/s" for t, c in curve.items()))
 
     result = {"backbone": bb, "backbone_args": {k: margs[k] for k in ("masks", "pool", "split", "stride", "hf")},
-              "n_clips": n, "n_full": N_FULL, "settings": summary, "paired_bootstrap": pairs,
+              "n_clips": n, "n_full": N_FULL, "phase": phase, "settings": summary, "paired_bootstrap": pairs,
               "throughput_fixed_tokens": {str(k): v for k, v in curve.items()}, "device": str(device),
               "policies": args.policy, "splitv": args.splitv, "selection_gflops": sel, "reused_from": args.reuse,
               "splitv_mu": {name: {str(f): m for f, m in mus.items()} for name, (_, _, mus) in splitv.items()}}

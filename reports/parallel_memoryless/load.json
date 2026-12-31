@@ -1,0 +1,92 @@
+{
+  "ablation_window": {
+    "start": "2026-12-29T02:41:54.896-05:00",
+    "end": "2026-12-29T02:43:33.534-05:00",
+    "n": 99,
+    "other_engine_pct": {
+      "min": 8.7214,
+      "median": 11.154,
+      "p95": 19.72733,
+      "max": 32.7522
+    },
+    "largest_other_pct": {
+      "min": 4.933,
+      "median": 6.2842,
+      "p95": 12.24997999999999,
+      "max": 25.3073
+    },
+    "samples_with_invalid_counters": 96,
+    "invalid_count": 97,
+    "cpu_pct": {
+      "min": 7.0792,
+      "median": 13.6395,
+      "p95": 29.782849999999996,
+      "max": 66.6168
+    },
+    "disk_MB_s": {
+      "min": 0.0,
+      "median": 1.9984419,
+      "p95": 339.10337807499945,
+      "max": 3725.2635175
+    },
+    "max_gap_s": 1.138
+  },
+  "timing_window": {
+    "start": "2026-12-29T02:44:13.326-05:00",
+    "end": "2026-12-29T03:19:42.345-05:00",
+    "n": 2108,
+    "other_engine_pct": {
+      "min": 0.0,
+      "median": 0.0052,
+      "p95": 12.044004999999999,
+      "max": 20.4662
+    },
+    "largest_other_pct": {
+      "min": 0.0,
+      "median": 0.0052,
+      "p95": 6.583529999999998,
+      "max": 14.4086
+    },
+    "samples_with_invalid_counters": 2045,
+    "invalid_count": 14747,
+    "cpu_pct": {
+      "min": 0.0,
+      "median": 6.982749999999999,
+      "p95": 14.893829999999998,
+      "max": 37.256
+    },
+    "disk_MB_s": {
+      "min": 0.0,
+      "median": 0.3636509,
+      "p95": 5.602405889999939,
+      "max": 2754.4913166
+    },
+    "max_gap_s": 1.116
+  },
+  "fusion": {
+    "process_id": 22644,
+    "process_started": "2026-12-29T02:04:04.831-05:00",
+    "first": "2026-12-29T02:45:19.656-05:00",
+    "last": "2026-12-29T03:19:43.211-05:00",
+    "n": 2047,
+    "invalid": 0,
+    "max_gap_s": 1.038,
+    "engine3d_pct": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.62456
+    },
+    "max_other_engine_pct": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.00857
+    },
+    "active_samples": 3,
+    "max_memory_counter_bytes": 7876980736,
+    "whole_windows": 690,
+    "unobserved": 29,
+    "partial": 1
+  }
+}

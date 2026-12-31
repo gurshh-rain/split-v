@@ -1,0 +1,28 @@
+{
+  "purpose": "Identify a SPLIT-V procedure that consistently reduces measured inference time against optimized RLT without reducing full-set top-1 accuracy at any frozen budget.",
+  "primary": "sparse vs rapid_rlt for speed, with lower paired 95% accuracy limits at least zero vs rapid_rlt and vs lean separately. Also report every comparison against the previous fine_rlt. No method selection or price tuning on the final sets.",
+  "secondary": [
+    "rapid_full separates changed BF16 projection with original weights and policy from student training",
+    "quota applies fixed per-clip ranking to the sparse policy",
+    "quota_full applies that rule to the accelerated original policy",
+    "Any all-budget statement must concern one prespecified implementation, not the envelope of outcomes across candidates."
+  ],
+  "references": {
+    "fine_rlt": "Previously optimized motion threshold and child-only Conv3d, BF16 backbone",
+    "lean": "Previously best full memoryless model and original CUDA Graph, BF16 backbone",
+    "rapid_rlt": "Same threshold mask with the new BF16 GEMM child projection, fused threshold, lazy positions, vector gather, cached transformer projections"
+  },
+  "methods": {
+    "rapid_full": "Two resolutions in one read with child and parent GEMMs, full memoryless selector, fused price mask and vector pack",
+    "sparse": "Teacher-distilled policy sees pooled child projections, within-region spread and motion. Only selected parents are projected. Their projection is charged to packing.",
+    "quota": "Same spatial student with fixed numbers of active and split cells. Stable score ranking, exact integer clip budget and fixed-length scheduling.",
+    "quota_full": "Same fixed schedule with full policy scores and dense embeddings."
+  },
+  "precision": "All inference uses BF16 backbone autocast, FP32 policy scoring and FP32 positional additions. New projections can round differently. No identical-output assumption. The fast paths materialize the BF16 linear weights once.",
+  "data": "Three fixed seeds each on UCF101 split 1 test (3783), three official HMDB51 splits (1530 per split), Something-Something V2 official validation (24777). These sets were seen in previous work. All fitting, calibration, implementation pilots and schedule selection use training data only.",
+  "fit": "Use locked full teachers for 24 epochs of distillation, matching price-adjusted probabilities, decisions, expenditure and action margins. Use 4096 training clips each on UCF101/SSv2, 2816 on HMDB51. Separate 512 for calibration and 128 for validation. Existing backbones remain frozen.",
+  "budgets": "Keep all 7 original training target indices for UCF101/HMDB51 and 4 for SSv2. Threshold- and price-based policies have variable realized counts. Quota variants round training fractions times 1568 and set a training-derived mix of SPLIT and COARSE constrained by first-slot coverage. Report actual counts and count drift.",
+  "timing": "All seven implementations in three randomized repeats per seed and batch 1, 8, 32. Each repeat has a direct pass and a separately synchronized diagnostic pass after two warmup batches on the same 448 IDs per split. Boundaries from embedding through top-1, excluding graph setup, decode, host transfer and normalization. Group by seed/split median then average equally. Show all repeats and ranges. A consistent win requires every paired repeat faster.",
+  "accuracy": "Full-set batch 32 plus all residuals. Save sample IDs, labels, masks, token lengths and predictions. Separately evaluate batch-specific timing cohorts. Use 2000 paired cluster bootstrap draws within each dataset, by UCF101 source group, by repeated HMDB51 video across splits, and by SSv2 video. Fixed fitted seeds. Pointwise 95% intervals, plus one-sided simultaneous lower bound across targets per dataset and fixed pairing. No global adjustment across methods or datasets.",
+  "load": "Windows WDDM desktop, no exclusive-use assumption. Keep every primary observation. Flag any repeat window with median CPU over 40%, median other 3D over 5%, or no valid CPU or GPU samples. Re-time full affected comparison blocks in a supplemental run and report sensitivity. No change to primary readings."
+}

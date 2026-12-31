@@ -14,7 +14,7 @@ dropped fine tokens, so the backbone is adapted to REUSE-as-drop. This script is
      ratio clipped per (slot, region) with the clip's shared advantage, entropy bonus, dual ascent on lam for
      E[tokens] <= rho, behaviour = (1 - eps) * pi + eps * uniform (exploration floor).
 
-    python -m splitv.train_splitv --out runs/phase2_ucf101 --rho 0.4 --amp
+    python -m splitv.train_splitv --out runs/ucf101_dev --holdout --rho 0.4 --amp
 
 Phase 6 ablations: --no-reuse (REUSE masked everywhere, warm-start heuristic without reuse), --no-memory (no state
 or decision history across slots), --rho-set 0.25 0.4 0.6 (budget-conditioned: rho drawn per clip from the set and
@@ -30,11 +30,12 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from .common import autocast, pick_device, seed_all, sync
+from .common import autocast, log_memory, pick_device, seed_all, sync
 from .splitv_policy import (COARSE, REUSE, SPLIT, SplitVPolicy, actions_to_valid, behaviour_logprob, expand_inputs,
                             heuristic_actions, policy_entropy, policy_inputs)
+from .study_data import checkpoint_protocol, fit_loaders, timed_batches, validate_protocol
 from .train_video import load_video_backbone
-from .video_data import Normalizer, ucf101_loader
+from .video_data import Normalizer
 from .video_tokens import n_tokens, uniform
 from .video_vit import N_FULL
 
@@ -83,6 +84,8 @@ def fmt(res):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
+    ap.add_argument("--holdout", action="store_true", help="require a development backbone")
+    ap.add_argument("--teacher", help="frozen full-token KL teacher from before method adaptation")
     ap.add_argument("--out", default="runs/phase2_ucf101")
     ap.add_argument("--backbone", default=None, help="defaults to <out>/backbone.pt (Stage A)")
     ap.add_argument("--rho", type=float, default=0.4, help="target token fraction N / 1568")
@@ -119,9 +122,20 @@ def main():
     seed_all(args.seed)
     device = pick_device(args.device)
     out = Path(args.out)
+    if out.resolve() == Path("runs/phase2_ucf101").resolve():
+        ap.error("Pass a fresh --out directory for the new policy")
+    out.mkdir(parents=True, exist_ok=True)
     bb = args.backbone or str(out / "backbone.pt")
     model = load_video_backbone(bb, device)
-    margs = torch.load(bb, map_location="cpu", weights_only=False)["args"]
+    protocol = checkpoint_protocol(Path(bb))
+    if args.holdout and not protocol.holdout:
+        ap.error("--holdout requires a backbone trained without the development clips")
+    args.dataset, args.split, args.stride, args.holdout, args.fraction = protocol
+    if args.teacher:
+        if args.reward != "kl":
+            ap.error("--teacher is only valid with --reward kl")
+        validate_protocol(Path(args.teacher), protocol)
+    teacher = load_video_backbone(args.teacher, device) if args.teacher else model
     L = args.feat_blocks
     policy = SplitVPolicy(model.dim, d=args.width, reuse=not args.no_reuse, memory=not args.no_memory,
                           rho_set=args.rho_set).to(device)
@@ -131,9 +145,7 @@ def main():
     def draw_rho(b):  # per-clip budget index and value (always args.rho for a fixed-budget policy)
         i = torch.randint(len(rhos), (b,), generator=rho_gen)
         return i, torch.tensor(rhos)[i].to(device)
-    train = ucf101_loader(args.data, True, args.bs, args.workers, margs["split"], margs["stride"], args.limit, args.seed)
-    val = ucf101_loader(args.data, False, 16, 0, margs["split"], margs["stride"],
-                        args.eval_clips if args.limit is None else min(args.eval_clips, args.limit // 2))
+    train, val = fit_loaders(Path(args.data), protocol, args.bs, args.workers, args.limit, args.seed, args.eval_clips)
     norm = Normalizer(device)
     name = args.name or f"splitv_rho{args.rho}.pt"
     print(f"backbone {bb}; rho={args.rho} ({args.rho * N_FULL:.0f} of {N_FULL} tokens); coarse pass {L} blocks; "
@@ -155,7 +167,7 @@ def main():
     opt = torch.optim.AdamW(policy.parameters(), lr=args.ws_lr, weight_decay=0.01)
     t0 = time.time()
     for epoch in range(args.ws_epochs):
-        for i, (clips, _) in enumerate(train):
+        for i, (clips, _) in enumerate(timed_batches(train, "warm_start", epoch)):
             _, inp = features(norm(clips)[0])
             _, inp["rho"] = draw_rho(len(clips))
             target = heuristic_actions(inp, inp["rho"], args.ws_tau, not args.no_reuse)
@@ -171,7 +183,7 @@ def main():
     res = evaluate(model, policy, val, norm, device, args.amp, L, rhos, with_heuristic=True, tau=args.ws_tau,
                    reuse=not args.no_reuse)
     history.append({"epoch": "warm-start", **res})
-    print(f"after warm-start (test subset): {fmt(res)}", flush=True)
+    print(f"after warm-start (monitor): {fmt(res)}", flush=True)
     save(args.lam if len(rhos) == 1 else [args.lam] * len(rhos))
 
     # ---- 2. PPO with a Lagrangian budget -------------------------------------------------------
@@ -179,7 +191,7 @@ def main():
     lams, K, eps = [args.lam] * len(rhos), args.rollouts, args.explore
     for epoch in range(args.rl_epochs):
         stats = []
-        for i, (clips, y) in enumerate(train):
+        for i, (clips, y) in enumerate(timed_batches(train, "ppo", epoch)):
             x, _ = norm(clips)
             y = y.to(device)
             b = len(y)
@@ -194,7 +206,7 @@ def main():
                 with autocast(device, args.amp):
                     out_logits = model(None, valid, (coarse.repeat_interleave(K, 0), fine.repeat_interleave(K, 0))).float()
                     if args.reward == "kl":
-                        full = model(None, uniform(b, True, device), (coarse, fine)).float()
+                        full = teacher(x, uniform(b, True, device), (coarse, fine) if teacher is model else None).float()
                 yk = y.repeat_interleave(K)
                 if args.reward == "kl":
                     T = args.kl_temp
@@ -236,9 +248,10 @@ def main():
                       f"({time.time() - t0:.0f}s)", flush=True)
         res = evaluate(model, policy, val, norm, device, args.amp, L, rhos)
         history.append({"epoch": epoch, "lam": list(lams), **res})
-        print(f"ppo epoch {epoch} (test subset): {fmt(res)} | lam {'/'.join(f'{v:.3f}' for v in lams)}", flush=True)
+        print(f"ppo epoch {epoch} (monitor): {fmt(res)} | lam {'/'.join(f'{v:.3f}' for v in lams)}", flush=True)
         save(lams[0] if len(rhos) == 1 else list(lams))
     print(f"saved {out / name} ({(time.time() - t0) / 60:.1f} min)")
+    log_memory(device)
 
 
 if __name__ == "__main__":

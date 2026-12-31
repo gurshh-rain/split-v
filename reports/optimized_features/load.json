@@ -1,0 +1,156 @@
+{
+  "ablation_window": {
+    "start": "2026-12-29T11:22:12.506-05:00",
+    "end": "2026-12-29T11:22:30.727-05:00",
+    "n": 19,
+    "other_engine_pct": {
+      "min": 0.0015,
+      "median": 0.0055,
+      "p95": 0.03091,
+      "max": 0.0319
+    },
+    "largest_other_pct": {
+      "min": 0.0015,
+      "median": 0.0055,
+      "p95": 0.017139999999999964,
+      "max": 0.0319
+    },
+    "samples_with_invalid_counters": 0,
+    "invalid_count": 0,
+    "cpu_pct": {
+      "min": 0.0,
+      "median": 4.8953,
+      "p95": 12.569829999999994,
+      "max": 15.1459
+    },
+    "disk_MB_s": {
+      "min": 0.0040581,
+      "median": 0.9162973000000001,
+      "p95": 3.3411545499999784,
+      "max": 12.529960599999999
+    },
+    "max_gap_s": 1.048
+  },
+  "busy_ablation": {
+    "start": "2026-12-29T10:58:35.578-05:00",
+    "end": "2026-12-29T10:59:07.051-05:00",
+    "n": 32,
+    "other_engine_pct": {
+      "min": 0.0048,
+      "median": 0.01105,
+      "p95": 0.07555499999999996,
+      "max": 0.1062
+    },
+    "largest_other_pct": {
+      "min": 0.0048,
+      "median": 0.00645,
+      "p95": 0.04696499999999999,
+      "max": 0.0705
+    },
+    "samples_with_invalid_counters": 0,
+    "invalid_count": 0,
+    "cpu_pct": {
+      "min": 58.5178,
+      "median": 62.4944,
+      "p95": 66.231345,
+      "max": 73.535
+    },
+    "disk_MB_s": {
+      "min": 0.0,
+      "median": 0.6561618499999999,
+      "p95": 4.416600544999997,
+      "max": 11.895591900000001
+    },
+    "max_gap_s": 1.08
+  },
+  "timing_window": {
+    "start": "2026-12-29T11:00:51.920-05:00",
+    "end": "2026-12-29T11:21:50.561-05:00",
+    "n": 1246,
+    "other_engine_pct": {
+      "min": 0.0015,
+      "median": 0.0052,
+      "p95": 0.02225,
+      "max": 0.0665
+    },
+    "largest_other_pct": {
+      "min": 0.0015,
+      "median": 0.0052,
+      "p95": 0.0126,
+      "max": 0.0335
+    },
+    "samples_with_invalid_counters": 0,
+    "invalid_count": 0,
+    "cpu_pct": {
+      "min": 0.0,
+      "median": 6.2266,
+      "p95": 13.08685,
+      "max": 22.5554
+    },
+    "disk_MB_s": {
+      "min": 0.0,
+      "median": 0.27547155,
+      "p95": 3.0870354,
+      "max": 463.057697
+    },
+    "max_gap_s": 1.056
+  },
+  "confirmation": {
+    "start": "2026-12-29T11:23:00.347-05:00",
+    "end": "2026-12-29T11:36:10.558-05:00",
+    "n": 781,
+    "other_engine_pct": {
+      "min": 0.0039,
+      "median": 0.0051,
+      "p95": 0.0233,
+      "max": 0.0642
+    },
+    "largest_other_pct": {
+      "min": 0.0039,
+      "median": 0.0051,
+      "p95": 0.0128,
+      "max": 0.0429
+    },
+    "samples_with_invalid_counters": 566,
+    "invalid_count": 566,
+    "cpu_pct": {
+      "min": 0.0,
+      "median": 5.5071,
+      "p95": 12.8288,
+      "max": 18.0739
+    },
+    "disk_MB_s": {
+      "min": 0.0,
+      "median": 0.1089994,
+      "p95": 1.0650817,
+      "max": 33.7398869
+    },
+    "max_gap_s": 1.11
+  },
+  "fusion": {
+    "process_id": 22644,
+    "process_started": "2026-12-29T02:04:04.831-05:00",
+    "first": "2026-12-29T10:58:16.946-05:00",
+    "last": "2026-12-29T11:36:12.142-05:00",
+    "n": 2245,
+    "invalid": 0,
+    "max_gap_s": 9.088,
+    "engine3d_pct": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "max_other_engine_pct": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "active_samples": 0,
+    "max_memory_counter_bytes": 7517216768,
+    "whole_windows": 966,
+    "unobserved": 0,
+    "partial": 0
+  }
+}

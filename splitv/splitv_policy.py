@@ -89,6 +89,11 @@ class SplitVPolicy(nn.Module):
         self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 3))
         nn.init.zeros_(self.head[-1].weight)
         nn.init.zeros_(self.head[-1].bias)
+        if not memory:
+            forbidden = (torch.arange(SLOTS) == 0) | (not reuse)
+            mask = forbidden.view(1, SLOTS, 1, 1) & (torch.arange(3) == REUSE)
+            self.register_buffer("_reuse_mask", mask, persistent=False)
+            self.register_buffer("_action_cost", torch.tensor(TOKENS), persistent=False)
 
     def forward(self, inp, actions=None, mode="mode", mu=0.0, eps=0.0, generator=None):
         """Walk the slots. inp: policy_inputs (B, ...). One of
@@ -100,7 +105,7 @@ class SplitVPolicy(nn.Module):
         with torch.autocast(inp["parent"].device.type, enabled=False):
             return self._walk(inp, actions, mode, mu, eps, generator)
 
-    def _walk(self, inp, actions, mode, mu, eps, generator):
+    def _static_features(self, inp: dict[str, torch.Tensor]) -> torch.Tensor:
         parent, cos, diff = inp["parent"], inp["cos"], inp["diff"]
         b, s, r, _ = parent.shape
         dev = parent.device
@@ -113,6 +118,30 @@ class SplitVPolicy(nn.Module):
             if rho is None:
                 rho = torch.full((b,), float(self.deploy_rho), device=dev)
             static = static + self.in_rho(rho.view(b, 1, 1, 1).float())
+        return static
+
+    @torch.no_grad()
+    def parallel_mode(self, inp: dict[str, torch.Tensor], mu: float | torch.Tensor
+                      ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Greedy inference for a trained memoryless policy, with one attention sequence per clip and slot."""
+        if self.memory or self.training:
+            raise ValueError("parallel_mode requires an eval-mode checkpoint trained with --no-memory")
+        with torch.autocast(inp["parent"].device.type, enabled=False):
+            static = self._static_features(inp)
+            b, s, r, d = static.shape
+            spatial = self.spatial(static.reshape(b * s, r, d))
+            # The trained GRU is still a nonlinear transform even with no state carried between slots.
+            hidden = self.gru(spatial.reshape(b * s * r, d), static.new_zeros(b * s * r, d))
+            logits = self.head(hidden).view(b, s, r, 3).masked_fill(self._reuse_mask, float("-inf"))
+            price = mu.reshape(b, 1, 1, 1) if isinstance(mu, torch.Tensor) else mu
+            actions = (F.log_softmax(logits, -1) - price * self._action_cost).argmax(-1)
+            return logits, actions
+
+    def _walk(self, inp, actions, mode, mu, eps, generator):
+        parent = inp["parent"]
+        b, s, r, _ = parent.shape
+        dev = parent.device
+        static = self._static_features(inp)
         cost = torch.tensor(TOKENS, device=dev)
         if not torch.is_tensor(mu):
             mu = torch.full((b,), float(mu), device=dev)

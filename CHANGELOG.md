@@ -1,0 +1,15 @@
+# Local research changes
+
+Base revision [a0ae97a](https://github.com/gurshh-rain/split-v/tree/a0ae97a970b5084369d3d729c9d5c121d947d5a1) on the local `split-V-cuda` branch. The original manuscript, research proposal, protocol, Mac checkpoints and results are kept intact.
+
+- **Policy optimization.** The `rapid_*` modules use selective parent projection, fused motion and ranking, vector packing, teacher supervision and fixed-count scheduling to reduce inference time. Accelerated RLT shares the applicable projection, packing and weight optimizations. Archived predictions remain the controls for checking numerical drift.
+
+- **Environment.** The Windows lock pins the local CUDA build. Checks cover real video decoding, reference logits, dense and mixed sequences, numerical precision, operator compatibility and arithmetic accounting.
+- **Experimental controls.** `study_data.py` defines the training, development and final partitions used by the training entry points. Training monitors use eligible clips. Checkpoints record their own data boundaries. Incomplete accumulation groups no longer carry gradients into the next epoch.
+- **Training frame counts.** Random temporal sampling uses the measured decoded length for the 153 split 1 training videos with mismatched headers. The centre-view protocol stays fixed. The audit and failed seed are recorded in [the experiment log](EXPERIMENTS.md).
+- **Budget matching.** `budgets.py` measures training-only targets, accounts for the head size and selectors, and calibrates multiple cost knobs in one pass. `study_eval.py` writes predictions, identities, labels, costs and actual token counts. The legacy evaluator remains available for reproduction.
+- **Adaptation.** `adaptation.py` generates frozen-policy masks and matched random controls. Per-frame scoring is shared through `policy.py`. The KL teacher can be held at the original pre-adaptation checkpoint.
+- **Timing.** `packed.py` and `cuda_benchmark.py` are isolated from the original padded model. Packed inference uses the device's cumulative-length attention operator. Cross-clip isolation and prediction agreement are prerequisites for timing.
+- **Provenance.** `checks/job.py` records source and input hashes, timestamps, commands, hardware and device telemetry. `checks/series.py` sequences runs. `checks/reproduction.py` and `checks/selection.py` apply the analysis protocol. Local run directories and new weights remain outside Git.
+- **Dataset evaluation.** `checks/transfer.py` and `checks/hmdb_series.py` lock model and calibration files before joint evaluation. `splitv/study_motion.py` applies the original motion measure to the corresponding SSv2 views. HMDB51 uses the original camera tags and accounts for repeated test videos across splits.
+- **Analysis and export.** The plotting scripts derive figures from saved observations. `checks/timing_overlap.py` compares the same 448 measured clips across batch sizes. `checks/export_study.py` verifies source and checkpoint digests, recomputes joint metrics from predictions and exports raw files, figures and indexes without running models.

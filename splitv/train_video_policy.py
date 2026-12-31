@@ -15,7 +15,7 @@ applied to each slot as if it were an image:
 At evaluation (eval_video --policy) every slot splits exactly its top-k regions by policy logit, so the policy
 is compared with random_split@k and entropy_split@k at identical tokens per clip.
 
-    python -m splitv.train_video_policy --out runs/phase2_ucf101 --rho 0.4 --feat-blocks 1 --amp
+    python -m splitv.train_video_policy --out runs/ucf101_dev --holdout --rho 0.4 --feat-blocks 1 --amp
 """
 
 from __future__ import annotations
@@ -27,23 +27,15 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from .common import autocast, pick_device, seed_all, sync
+from .common import autocast, log_memory, pick_device, seed_all, sync
 from .heuristics import cosine_dissimilarity, splits_for_budget
-from .policy import SplitPolicy
+from .policy import SplitPolicy, video_policy_logits
 from .train_policy import load_policy
 from .train_video import load_video_backbone
-from .video_data import Normalizer, ucf101_loader
+from .study_data import checkpoint_protocol, fit_loaders, timed_batches
+from .video_data import Normalizer
 from .video_tokens import _per_slot_topk, from_actions, n_tokens
 from .video_vit import N_FULL, N_REGIONS
-
-
-def video_policy_logits(policy, model, emb, feat_blocks):
-    """Split logits (B, S, 49), each slot scored on its own (coarse pass + SplitPolicy per slot)."""
-    coarse, fine = emb
-    b, s, r, d = coarse.shape
-    parent = model.coarse_context(coarse, feat_blocks)
-    z = policy(parent.reshape(b * s, r, d).float(), fine.reshape(b * s, r, 4, d).float())
-    return z.view(b, s, r)
 
 
 def load_video_policy(path, dim, device):
@@ -74,6 +66,7 @@ def eval_video_policy(model, policy, loader, norm, device, k, amp, feat_blocks):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
+    ap.add_argument("--holdout", action="store_true", help="require a development backbone")
     ap.add_argument("--out", default="runs/phase2_ucf101")
     ap.add_argument("--backbone", default=None, help="defaults to <out>/backbone.pt (Stage A)")
     ap.add_argument("--rho", type=float, default=0.4, help="target token fraction N / 1568")
@@ -102,14 +95,18 @@ def main():
     seed_all(args.seed)
     device = pick_device(args.device)
     out = Path(args.out)
+    if out.resolve() == Path("runs/phase2_ucf101").resolve():
+        ap.error("Pass a fresh --out directory for the new policy")
+    out.mkdir(parents=True, exist_ok=True)
     bb = args.backbone or str(out / "backbone.pt")
     model = load_video_backbone(bb, device)
-    margs = torch.load(bb, map_location="cpu", weights_only=False)["args"]
+    protocol = checkpoint_protocol(Path(bb))
+    if args.holdout and not protocol.holdout:
+        ap.error("--holdout requires a backbone trained without the development clips")
+    args.dataset, args.split, args.stride, args.holdout, args.fraction = protocol
     L = args.feat_blocks
     policy = SplitPolicy(model.dim, separate_inputs=L > 0).to(device)
-    train = ucf101_loader(args.data, True, args.bs, args.workers, margs["split"], margs["stride"], args.limit, args.seed)
-    val = ucf101_loader(args.data, False, 16, 0, margs["split"], margs["stride"],
-                        args.eval_clips if args.limit is None else min(args.eval_clips, args.limit // 2))
+    train, val = fit_loaders(Path(args.data), protocol, args.bs, args.workers, args.limit, args.seed, args.eval_clips)
     norm = Normalizer(device)
     k_budget = round(splits_for_budget(args.rho))
     print(f"backbone {bb}; rho={args.rho}: {k_budget} splits per slot = {8 * (49 + 3 * k_budget)} tokens of {N_FULL}; "
@@ -130,7 +127,7 @@ def main():
     opt = torch.optim.AdamW(policy.parameters(), lr=args.ws_lr, weight_decay=0.01)
     t0 = time.time()
     for epoch in range(args.ws_epochs):
-        for i, (clips, _) in enumerate(train):
+        for i, (clips, _) in enumerate(timed_batches(train, "warm_start", epoch)):
             coarse, fine, parent = features(norm(clips)[0])
             b, s, r, d = coarse.shape
             target = _per_slot_topk(cosine_dissimilarity(coarse.reshape(b * s, r, d), fine.reshape(b * s, r, 4, d))
@@ -142,7 +139,7 @@ def main():
             if (i + 1) % 200 == 0:
                 print(f"warm-start {epoch} step {i + 1}/{len(train)} bce {loss.item():.3f} ({time.time() - t0:.0f}s)", flush=True)
     a_topk, a_nat, t_nat = eval_video_policy(model, policy, val, norm, device, k_budget, args.amp, L)
-    print(f"after warm-start: test subset acc top-k {a_topk:.4f} | native {a_nat:.4f} at {t_nat:.0f} tokens", flush=True)
+    print(f"after warm-start: monitor acc top-k {a_topk:.4f} | native {a_nat:.4f} at {t_nat:.0f} tokens", flush=True)
 
     history = [{"epoch": "warm-start", "val_topk": a_topk, "val_native": a_nat, "native_tokens": t_nat}]
     name = args.name or f"vpolicy_rho{args.rho}" + (f"_f{L}" if L else "") + ".pt"
@@ -162,7 +159,7 @@ def main():
 
     for epoch in range(args.rl_epochs):
         stats = []
-        for i, (clips, y) in enumerate(train):
+        for i, (clips, y) in enumerate(timed_batches(train, "ppo", epoch)):
             x, _ = norm(clips)
             y = y.to(device)
             b = len(y)
@@ -208,10 +205,11 @@ def main():
                       f"lam {lam:.3f} ent {h:.3f} ({time.time() - t0:.0f}s)", flush=True)
         a_topk, a_nat, t_nat = eval_video_policy(model, policy, val, norm, device, k_budget, args.amp, L)
         history.append({"epoch": epoch, "val_topk": a_topk, "val_native": a_nat, "native_tokens": t_nat, "lam": lam})
-        print(f"ppo epoch {epoch}: test subset acc top-k {a_topk:.4f} | native {a_nat:.4f} at {t_nat:.0f} tokens | "
+        print(f"ppo epoch {epoch}: monitor acc top-k {a_topk:.4f} | native {a_nat:.4f} at {t_nat:.0f} tokens | "
               f"lam {lam:.3f}", flush=True)
         save(lam)
     print(f"saved {out / name} ({(time.time() - t0) / 60:.1f} min)")
+    log_memory(device)
 
 
 if __name__ == "__main__":

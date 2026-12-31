@@ -1,0 +1,17 @@
+{
+  "objective": "Measure time and top-1 at each fixed training-calibrated token target with no changes after evaluation starts.",
+  "primary": "aware versus fine_rlt for each held-out set, each target, and batches 1, 8, 32",
+  "secondary": "Implementation parity, matched historical paths, student versus parallel, conditional versus student, aware versus conditional",
+  "families": ["rlt", "fine_rlt", "parallel", "lean", "student", "conditional", "aware"],
+  "parallel_reference": "Existing CUDA graph memoryless using UCF original seeds or matched local no-memory recipe D with per-seed frozen backbones",
+  "training": "2048 fixed training center clips, 14 distillation passes and 256 other training clips for the paired two-sample downstream refinement. Compare weights 0 and 0.15 per predicted ms using the batch-8 5070 curve. Separate 512 calibration IDs.",
+  "conditional": "Dispatch by prespecified training fraction at least 0.73 to a motion-only fine branch. Otherwise use the 32-channel spatial head. No per-example confidence thresholds.",
+  "seeds": [0, 1, 2],
+  "cases": ["ucf101", "hmdb51_1", "hmdb51_2", "hmdb51_3", "ssv2"],
+  "evaluation": "UCF101 split 1 test, HMDB51 test for all three original splits, SSv2 official validation. These are reused evaluation splits. Use the original per-corpus target grid. Never recalibrate on final clips.",
+  "timing": "Per case and seed, 3 repeats of the same 448 IDs after 2 warmup batches. Interleaved variants, outer and staged measurement. Retain all readings and contention. Shared Windows desktop. Excludes decode, transfer, normalization and setup.",
+  "inference": "Exact implementation changes require zero action, length and top-1 differences. Keep log_softmax against floating point near-ties. Students are newly trained models.",
+  "accuracy": "Paired top-1 difference in percentage points. Strict zero loss margin. Require lower 95% bound >= 0 to support a no-loss statement. Pointwise exploratory intervals conditional on fitted seeds. No general claim across multiple tests based on point estimates.",
+  "latency": "Mean over seeds of median per-repeat ms/clip. Also give all paired trial differences. An observed strict win must be faster in every paired repeat. No exclusive GPU guarantee.",
+  "limitations": "Any observed win is specific to these pre-calibrated targets. Report realized count differences. No claims of equal achieved cost or unseen-dataset superiority."
+}
