@@ -49,7 +49,9 @@ extern "C" __global__ void gather_rows(const int *desc, const int *sizes, const 
     const int tid = threadIdx.x, lane = tid & 31, clip = blockIdx.y;
     const int token = blockIdx.x*4 + tid/32;
     if (token >= sizes[clip]) return;
-    int start = lane < clip ? sizes[lane] : 0;
+    // Include all preceding clips even past the first warp of sequence lengths.
+    int start = 0;
+    for (int i=lane; i<clip; i+=32) start += sizes[i];
     #pragma unroll
     for (int step=16; step; step>>=1) start += __shfl_xor_sync(0xffffffffu, start, step);
     int dest = start+token;
@@ -118,10 +120,10 @@ class Layout(NamedTuple):
 
 def _describe(ops: Ops, valid: Tensor, q: Quota | None, mode: str) -> Layout:
     b = len(valid)
-    if (not 1 <= b <= 32 or not valid.is_contiguous() or not valid.is_cuda or valid.dtype != torch.bool
+    if (not 1 <= b <= 64 or not valid.is_contiguous() or not valid.is_cuda or valid.dtype != torch.bool
             or valid.shape != (b, SLOTS, N_REGIONS, 5) or valid.device.index != torch.cuda.current_device()
             or torch.is_grad_enabled()):
-        raise ValueError(f"Expected contiguous inference masks for 1 to 32 clips, got {valid.shape}")
+        raise ValueError(f"Expected contiguous inference masks for 1 to 64 clips, got {valid.shape}")
     desc = valid.new_empty((b, N_COARSE*5), dtype=torch.int32)
     sizes = desc.new_empty(b)
     ops.describe(grid=(b,1,1), block=(512,1,1), args=[valid,desc,sizes,int(mode != "fine")])

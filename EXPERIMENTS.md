@@ -1,5 +1,11 @@
 # Experiment log
 
+## Camera motion and the batch-64 extension
+
+The [camera-motion audit](reports/rapid_study/camera.csv) pairs predictions by video ID using the original training cutoffs on UCF101 and SSv2 and the official HMDB51 camera tags. Against accelerated RLT the compact fixed policy averaged -0.473 points on 1,228 high-motion UCF101 clips, +0.769 on 2,624 distinct moving-camera HMDB51 videos and +1.737 on 7,452 high-motion SSv2 clips. Mean token use was 24.1%, 9.1% and 14.5% lower, respectively. The UCF101 change from the recurrent study was -0.012 points with a paired 95% interval of [-0.534, 0.519]. Camera results are descriptive and have unequal realized budgets. Run `python -m checks.camera_audit rapid` on the local archives.
+
+The batch-64 extension uses the earlier frozen weights and budgets. The initial training-only check caught a 32-clip limit. The accelerated gather now includes preceding clips beyond the first 32 lanes. Each split and seed checks coverage, packing and logits against reference operations before full evaluation. Timing uses two distinct warmup batches and seven measured batches, preserving all 448 measured identities. The classifier uses the same eager execution as batch 32. The original packer is available at revision `04da172`. The extension saves its own outputs under `runs/rtx5070/batch64`.
+
 ## Five policy optimizations on the RTX 5070
 
 30 December 2026. Three seeds on UCF101 split 1, all HMDB51 splits and SSv2 validation. The [frozen protocol](runs/rtx5070/rapid/design.json) covers seven methods, 18 training targets across datasets, batches 1, 8 and 32, and three randomized repeats on the same 448 IDs per split. Each of the 6,048 primary JSON files contains direct model timing and a separately synchronized breakdown. See the [local report](../rapid_study/report.md) and [paired comparisons](../rapid_study/comparison.csv).
