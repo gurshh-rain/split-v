@@ -1,0 +1,19 @@
+{
+  "fused": [
+    8,
+    32,
+    64
+  ],
+  "graphs": [
+    1,
+    8,
+    32,
+    64
+  ],
+  "optimized_rlt": {
+    "1": "rapid_rlt",
+    "8": "fused_rlt",
+    "32": "fused_rlt",
+    "64": "fused_rlt"
+  }
+}

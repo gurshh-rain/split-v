@@ -1,0 +1,21 @@
+{
+  "goal": "Test each prespecified policy against optimized RLT on every nominal budget, retaining full accuracy. Replication on previously used evaluation data, not a fresh independent study.",
+  "data": "UCF101 split 1 test, all HMDB51 splits test, SSv2 validation. All seeds 0, 1, 2. Use earlier target grids and locked backbones. Training-only latency pilot on SSv2 seed 0. No final labels or predictions in fitting, calibration, dispatch, or implementation choice.",
+  "methods": {
+    "rapid_rlt": "Prior accelerated RLT",
+    "fused_rlt": "Same masks and embeddings with fused transformer residual, FP32 normalization and BF16 cast",
+    "lean": "Earlier full memoryless SPLIT-V",
+    "quota": "Previous compact fixed policy",
+    "adaptive": "Original compact network with two clip-specific token buckets, joint CUDA selection and packing metadata and exact-length replay",
+    "flux": "Latency-aware distillation plus the same bucket menus, packing and classifier as adaptive."
+  },
+  "primary": "flux vs optimized_rlt using the original accelerated path at batch 1 and the shared fused transformer at batches 8,32,64, frozen from end-to-end training-only costs. Report both RLT controls throughout, including the faster of both at each target as a sensitivity check.",
+  "secondary": "adaptive isolates the effect of latency-aware fitting relative to flux. Initial training-only costs of original vs reduced budgets, fewer parents, classifier replay and transformer fusion. Intervention effects can interact.",
+  "dispatch": "Use a graph for every possible aggregate token length of the two buckets at 1,8,32,64. Each batch has one isolated segment per clip with dynamic offsets and no padded tokens. Residual fusion on new policies at 8,32,64. Use ordinary classifier at irregular residual sizes. Both RLT implementations have variable per-clip lengths.",
+  "budget": "Nominal targets are unchanged upper bounds on both new policies. Reduce work for clips below the training median of regional change count plus four times the largest spatial region count. Lower quotas round target times 0.78 + 0.10 times target fraction, with upper quota at original count. Report actual tokens and differences, not an equal realized budget claim.",
+  "timing": "Native batches 1,8,32,64 for all full evaluations and randomized timings. Two warmup batches and 448 identical measured IDs per split. Direct model and separately synchronized diagnostic stages, after normalized pixels are resident on device. All transfers, decode and graph setup excluded. Record CUDA warm captures, GPU load and outputs. Keep one JSON per repeat. Median of three repeats per seed and split, then equal weighting. No overlapped GPU jobs.",
+  "accuracy": "Pointwise 95% intervals from 2000 paired cluster draws by UCF source group, shared HMDB51 videos and SSv2 clips, conditional on three fixed seeds. Also one-sided simultaneous lower bound by baseline, dataset and batch across budgets. Include timed-cohort and high-motion results separately.",
+  "decision": "Every repeat faster for each target and nonnegative pointwise 95% lower bound against optimized RLT. Also check against lean and quota accuracy for joint pass. Report no-loss and speed separately. No all-target dominance without simultaneous nonnegative bounds for the same policy.",
+  "load": "Retain all primary trials. One additional full comparison block for a missing window, median other GPU above 5% or CPU above 40%. No exclusive desktop claims. Report remaining invalid readings and sensitivity.",
+  "pilot": "Initial mixed replay exposed a quota table lifetime bug. Retain the table at its device address. A separate reversed-order check needed interleaved RGB storage. Use only the final complete training pilot, preserving both earlier diagnostic logs."
+}

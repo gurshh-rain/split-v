@@ -1,0 +1,118 @@
+{
+  "cases": {
+    "ucf101": {
+      "bounds": [
+        202,
+        301,
+        510
+      ],
+      "trim": [
+        "base",
+        "base",
+        "mild",
+        "coarse",
+        "coarse",
+        "coarse",
+        "coarse"
+      ],
+      "moving": "base",
+      "ranking": "base",
+      "training_strong_child": 572
+    },
+    "hmdb51_1": {
+      "bounds": [
+        275,
+        397,
+        578
+      ],
+      "trim": [
+        "base",
+        "mild",
+        "mild",
+        "coarse",
+        "coarse",
+        "coarse",
+        "coarse"
+      ],
+      "moving": "base",
+      "ranking": "base",
+      "training_strong_child": 312
+    },
+    "hmdb51_2": {
+      "bounds": [
+        270,
+        400,
+        615
+      ],
+      "trim": [
+        "base",
+        "mild",
+        "mild",
+        "coarse",
+        "coarse",
+        "coarse",
+        "coarse"
+      ],
+      "moving": "base",
+      "ranking": "base",
+      "training_strong_child": 316
+    },
+    "hmdb51_3": {
+      "bounds": [
+        255,
+        379,
+        581
+      ],
+      "trim": [
+        "base",
+        "mild",
+        "mild",
+        "coarse",
+        "coarse",
+        "coarse",
+        "coarse"
+      ],
+      "moving": "base",
+      "ranking": "base",
+      "training_strong_child": 315
+    },
+    "ssv2": {
+      "bounds": [
+        387,
+        514,
+        675
+      ],
+      "trim": [
+        "base",
+        "coarse",
+        "coarse",
+        "coarse"
+      ],
+      "moving": "base",
+      "ranking": "base",
+      "training_strong_child": 454
+    }
+  },
+  "sources": {
+    "checks/motion_cache.py": "9e982d338c63e33a9dae2ff69e319199583c548d2d60f4bd3aade223559c4de0",
+    "checks/motion_camera.py": "671a330d1e377a18a45dc5429b51e56fe0747166067c33d7585e9ec7f0eb1f9c",
+    "checks/motion_features.py": "a74a0150666cf939e9488927e974e267be4ec4b8d3adc0c04fec6493a1a6b22e",
+    "checks/motion_pilot.py": "dbe2ad5da1f5af94a04cb8d59601e7a62d040b13f3ccb886b3c0ef9ea233ea73",
+    "checks/motion_rank.py": "f0c0dd4635e01ff3836b6c11112e78a9b0b0b1e5f805d932467e668d1da53a1f",
+    "checks/motion_lock.py": "05832bf813757af7b0ef505c3f258888d88975bedad53886f8e959efa0f11633",
+    "checks/motion_policy.py": "c3fd636b76788ea70364e4d09ebc306c59f1a55bf001240f76356809a5eb2b5e",
+    "checks/motion_eval.py": "bf67bf2adc8f83b2377ae32eec511c678696476c97c01bf85085704415467f01"
+  },
+  "development": {
+    "development.csv": "9ee98e017785b3cffa57261bb1a32d848c1893d506409e36cf45509dcf4ea203",
+    "ranking.csv": "4d5d2521208fa03f5135568ad8e871e6d17a431a72d061fbdffce4a1576fa4c7"
+  },
+  "base": "flux",
+  "reference": {
+    "1": "rapid_rlt",
+    "64": "fused_rlt"
+  },
+  "activity": "tau 0.4, total <= training q35, hot <24, peak <80. Exclude one child >0.8 at least 6 times.",
+  "guard": "Keep original upper branch. Lower branch only trims if 196 + changed <= round(0.8*low).",
+  "gate": "Keep default unless evidence supports savings with preserved overall accuracy and runtime. No test search."
+}

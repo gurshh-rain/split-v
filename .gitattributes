@@ -15,6 +15,8 @@ records/*.json text eol=crlf
 records/m5-inputs.json text eol=lf
 reports/**/*.csv text eol=crlf
 reports/**/*.pdf binary
+reports/motion_study/locked.json text eol=lf
+reports/motion_study/clips/*.npz binary
 reports/**/*.png binary
 tools/rtx5070/*.py text eol=lf
 tools/rtx5070/*.ps1 text eol=lf
